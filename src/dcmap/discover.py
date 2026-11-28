@@ -123,7 +123,8 @@ def discover(sites: pd.DataFrame, extra_urls: pd.DataFrame | None = None,
                     print(f"[discover] {site['site_id']}: gdelt {type(e).__name__}", flush=True)
             if not arts:
                 source = "bing"
-                for q in (f"{site['search_terms']} power", f"{site['search_terms']} opposition"):
+                for q in (f"{site['search_terms']} power", f"{site['search_terms']} utility electricity",
+                          f"{site['search_terms']} opposition"):
                     try:
                         arts += bing_news_search(q, session=s)
                     except requests.RequestException as e:

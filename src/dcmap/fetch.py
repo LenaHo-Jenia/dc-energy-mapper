@@ -7,9 +7,14 @@ from pathlib import Path
 
 import requests
 
-from .config import settings
 
 CACHE_DIR = Path("data/cache/pages")
+BROWSER_HEADERS = {
+    "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+                  "(KHTML, like Gecko) Chrome/131.0 Safari/537.36",
+    "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+    "Accept-Language": "en-US,en;q=0.9",
+}
 
 
 def _key(url: str) -> str:
@@ -32,7 +37,7 @@ def fetch(url: str, cache_dir: Path = CACHE_DIR, session: requests.Session | Non
     s = session or requests.Session()
     rec = {"url": url, "ok": False, "text": "", "error": None}
     try:
-        r = s.get(url, timeout=25, headers={"User-Agent": settings.user_agent})
+        r = s.get(url, timeout=25, headers=BROWSER_HEADERS, allow_redirects=True)
         r.raise_for_status()
         rec["text"] = extract_text(r.text)
         rec["ok"] = len(rec["text"]) > 200
