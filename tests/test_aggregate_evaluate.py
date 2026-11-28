@@ -76,3 +76,11 @@ def test_cancelled_plans_are_not_counted(sites_df):
     c["status"] = "cancelled"
     s = summarise(pd.DataFrame([c, claim("s1", "hydro", 0.9, "a.example")]), sites_df).set_index("site_id")
     assert s.loc["s1", "energy_sources"] == "hydro"
+
+
+def test_claims_for_other_facilities_are_dropped(sites_df):
+    a = claim("s1", "gas", 0.9, "a.example")
+    b = claim("s1", "battery", 0.9, "a.example")
+    b["site_match"] = False
+    s = summarise(pd.DataFrame([a, b]), sites_df).set_index("site_id")
+    assert s.loc["s1", "energy_sources"] == "gas"

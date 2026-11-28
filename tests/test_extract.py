@@ -11,7 +11,7 @@ def fake_llm_response():
     return json.dumps({
         "is_about_site": True,
         "energy": [
-            {"source": "gas", "status": "planned", "capacity_mw": "450 MW", "on_site": True,
+            {"source": "gas", "facility": "Northfield Campus", "status": "planned", "capacity_mw": "450 MW", "on_site": True,
              "quote": "ExampleCloud said on Tuesday it will build three natural gas turbines with a combined 450 megawatts",
              "confidence": 0.95},
             {"source": "battery", "status": "planned", "capacity_mw": 200, "on_site": True,
@@ -48,6 +48,15 @@ def test_hallucinated_quote_is_flagged(article_text):
     assert by_label["battery"].grounded
     assert not by_label["nuclear"].grounded
     assert by_label["lawsuit"].kind == "opposition" and by_label["lawsuit"].grounded
+
+
+def test_claim_about_other_facility_is_marked(article_text):
+    resp = json.dumps({"is_about_site": True, "energy": [
+        {"source": "solar", "facility": "OtherCo Lakeside facility", "status": "planned",
+         "quote": "another operator announced a solar farm for its facility in Lakeside County", "confidence": 0.8}],
+        "opposition": []})
+    [c] = extract_document(SITE, {"url": "u", "text": article_text}, llm=lambda s, u: resp)
+    assert c.grounded and not c.site_match
 
 
 def test_off_topic_document_returns_nothing(article_text):

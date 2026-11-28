@@ -47,6 +47,8 @@ def _per_domain_best(df: pd.DataFrame) -> pd.Series:
 
 
 def summarise(claims: pd.DataFrame, sites: pd.DataFrame, min_conf: float = 0.5) -> pd.DataFrame:
+    if len(claims) and "site_match" in claims:
+        claims = claims[claims["site_match"].astype(str).str.lower() != "false"]
     g = claims[claims["grounded"]].copy() if len(claims) else claims
     if len(g):
         g["domain"] = g["domain"].fillna(g["url"])

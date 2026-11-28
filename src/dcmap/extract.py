@@ -10,6 +10,7 @@ from pydantic import ValidationError
 
 from .config import settings
 from .grounding import is_grounded
+from .linking import matches_site
 from .schema import DocumentExtraction, GroundedClaim
 
 SYSTEM_PROMPT = """You are an analyst building a dataset on how data centers are powered.
@@ -18,9 +19,16 @@ You read one document about one specific data center site and return JSON only.
 Rules:
 - Only report facts about THIS site (given below). Ignore other facilities and generic industry talk.
 - Every claim needs `quote`: one sentence copied verbatim from the document that supports it. Do not paraphrase.
-- energy: sources that power or are planned to power the site. Use "grid" only when the document
-  explicitly says the site draws from the utility grid without a named dedicated source.
+- Every claim needs `facility`: the facility or project the quote is about, named as in the document
+  (e.g. "Colossus 2", "Amazon's Hilliard campus"). If a document covers several projects, only report
+  claims whose quote is about THIS site.
+- energy: sources that power or are planned to power the site.
+  "grid": the site is or will be supplied through the local utility / transmission grid - e.g. a named
+  utility serving it, a substation or transmission line built for it, an interconnection agreement.
+  Report grid even when on-site generation also exists.
+  Routine backup diesel generators are not a source unless they are prime power or the subject of a dispute.
   Use "smr" for small modular reactors; "nuclear" for conventional plants (incl. restarts).
+  Use status "cancelled" for plans that were dropped or rejected.
   `on_site` is true for co-located / behind-the-meter generation.
   `capacity_mw` only if a number is stated for that source (convert GW to MW).
 - opposition: documented actions by residents, groups or officials against the site or its power supply
@@ -31,10 +39,10 @@ Rules:
 
 JSON shape:
 {"is_about_site": bool,
- "energy": [{"source": "gas|battery|nuclear|smr|solar|wind|hydro|geothermal|coal|diesel|fuel_cell|grid|other",
+ "energy": [{"source": "gas|battery|nuclear|smr|solar|wind|hydro|geothermal|coal|diesel|fuel_cell|grid|other", "facility": str,
              "status": "operating|under_construction|planned|proposed|cancelled|unknown",
              "capacity_mw": number|null, "on_site": bool|null, "quote": str, "confidence": number}],
- "opposition": [{"type": "protest|lawsuit|permit_challenge|zoning_dispute|public_hearing_objection|petition|moratorium|other",
+ "opposition": [{"type": "protest|lawsuit|permit_challenge|zoning_dispute|public_hearing_objection|petition|moratorium|other", "facility": str,
                  "actors": [str], "concerns": [str], "quote": str, "confidence": number}]}"""
 
 MAX_CHARS = 14000
@@ -157,10 +165,12 @@ def extract_document(site: dict, doc: dict, llm: LLMFn = openai_llm,
         out.append(GroundedClaim(kind="energy", label=c.source.value, status=c.status.value,
                                  capacity_mw=c.capacity_mw, quote=c.quote,
                                  model_confidence=c.confidence, grounding_score=score,
-                                 grounded=ok, **common))
+                                 grounded=ok, facility=c.facility,
+                                 site_match=matches_site(c.facility, site), **common))
     for c in result.opposition:
         ok, score = is_grounded(c.quote, text, threshold)
         out.append(GroundedClaim(kind="opposition", label=c.type.value, quote=c.quote,
                                  model_confidence=c.confidence, grounding_score=score,
-                                 grounded=ok, **common))
+                                 grounded=ok, facility=c.facility,
+                                 site_match=matches_site(c.facility, site), **common))
     return out
