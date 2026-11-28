@@ -1,5 +1,5 @@
 site_id,name,operator,city,region,country,lat,lon,search_terms
-memphis-colossus,Colossus,xAI,Memphis,Tennessee,US,35.06,-90.13,"xAI Colossus Memphis"
+memphis-colossus,Colossus 1 & 2,xAI,Memphis,Tennessee,US,35.06,-90.13,"xAI Colossus Memphis Southaven"
 richland-hyperion,Hyperion,Meta,Holly Ridge,Louisiana,US,32.47,-91.68,"Meta Richland Parish data center"
 abilene-stargate,Stargate Abilene,OpenAI / Oracle / Crusoe,Abilene,Texas,US,32.45,-99.73,"Stargate Abilene data center"
 susquehanna-campus,Cumulus / Susquehanna campus,Amazon Web Services,Salem Township,Pennsylvania,US,41.09,-76.15,"Susquehanna data center Amazon Talen"
@@ -8,7 +8,7 @@ mount-pleasant,Mount Pleasant campus,Microsoft,Mount Pleasant,Wisconsin,US,42.70
 hilliard-aws,Scioto Darby campus,Amazon Web Services,Hilliard,Ohio,US,40.03,-83.16,"Amazon Hilliard data center fuel cells"
 loudoun-ashburn,Data Center Alley,Multiple,Ashburn,Virginia,US,39.04,-77.49,"Loudoun County data center power"
 pw-digital-gateway,PW Digital Gateway,QTS / Compass,Manassas,Virginia,US,38.82,-77.62,"PW Digital Gateway"
-cheyenne,Cheyenne campus,Multiple,Cheyenne,Wyoming,US,41.14,-104.82,"Cheyenne data center power plant"
+cheyenne,Project Jade,Crusoe / Tallgrass,Cheyenne,Wyoming,US,41.03,-104.85,"Project Jade Cheyenne Crusoe Tallgrass"
 quincy,Quincy cluster,Multiple,Quincy,Washington,US,47.23,-119.85,"Quincy Washington data center"
 hillsboro,Hillsboro cluster,Multiple,Hillsboro,Oregon,US,45.54,-122.94,"Hillsboro data center power"
 dublin,Dublin region,Multiple,Dublin,Leinster,IE,53.35,-6.26,"Dublin data centre grid gas"
