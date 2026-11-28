@@ -63,6 +63,8 @@ open data/out/map.html
 make app                    # interactive explorer
 ```
 
+To run it in the cloud instead, add an `LLM_API_KEY` repository secret (a free [Groq](https://console.groq.com/keys) key works). The `pipeline` workflow then runs discovery, extraction, evaluation and a map screenshot, and commits the results to `data/out/`.
+
 Run individual steps with `dcmap discover|extract|summarise|map|evaluate --help`. Add hand-picked sources (utility IRPs, PUC dockets, company releases) with `--extra-urls my_urls.csv` (columns `site_id,url`).
 
 ### Outputs (`data/out/`)

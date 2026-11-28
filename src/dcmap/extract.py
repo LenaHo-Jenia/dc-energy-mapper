@@ -56,8 +56,8 @@ _last_call = 0.0
 def openai_llm(system: str, user: str) -> str:
     """POST to any OpenAI-compatible /chat/completions endpoint.
 
-    Plain HTTP rather than the SDK, because some gateways (e.g. GitHub Models)
-    answer with content types the SDK does not parse. Requests are spaced by
+    Plain HTTP rather than the SDK keeps the dependency list short and works
+    with any provider that speaks the chat-completions format. Requests are spaced by
     LLM_MIN_INTERVAL and retried on 429/5xx.
     """
     global _last_call
@@ -66,13 +66,11 @@ def openai_llm(system: str, user: str) -> str:
     url = settings.llm_base_url.rstrip("/") + "/chat/completions"
     headers = {"Authorization": f"Bearer {settings.llm_api_key}", "Content-Type": "application/json",
                "Accept": "application/json"}
-    if "models.github.ai" in url:
-        headers.update({"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
     body = {"model": settings.llm_model, "temperature": 0,
             "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
 
-    for attempt in range(6):
+    for attempt in range(8):
         wait = settings.llm_min_interval - (time.monotonic() - _last_call)
         if wait > 0:
             time.sleep(wait)
@@ -82,7 +80,7 @@ def openai_llm(system: str, user: str) -> str:
             body.pop("response_format")  # provider without JSON mode; the prompt asks for JSON anyway
             continue
         if r.status_code == 429 or r.status_code >= 500:
-            delay = float(r.headers.get("retry-after", 0) or 0) or min(60, 5 * 2 ** attempt)
+            delay = float(r.headers.get("retry-after", 0) or 0) or min(90, 10 * 2 ** attempt)
             print(f"[llm] {r.status_code}, retrying in {delay:.0f}s", flush=True)
             time.sleep(delay)
             continue

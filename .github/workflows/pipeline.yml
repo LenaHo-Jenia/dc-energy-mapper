@@ -1,7 +1,9 @@
 name: pipeline
 
-# Runs the full pipeline on the seed list using GitHub Models (no API key needed),
-# evaluates against the gold labels, renders a map screenshot and commits the results.
+# Runs the full pipeline on the seed list, evaluates against the gold labels,
+# renders a map screenshot and commits the results.
+# Needs a repository secret LLM_API_KEY for any OpenAI-compatible endpoint
+# (defaults to Groq's free tier; override with repository variables LLM_BASE_URL / LLM_MODEL).
 on:
   workflow_dispatch:
   push:
@@ -13,7 +15,6 @@ on:
 
 permissions:
   contents: write
-  models: read
 
 concurrency:
   group: pipeline
@@ -24,10 +25,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 90
     env:
-      LLM_BASE_URL: https://models.github.ai/inference
-      LLM_API_KEY: ${{ secrets.GITHUB_TOKEN }}
-      LLM_MODEL: openai/gpt-4o-mini
-      LLM_MIN_INTERVAL: "4.5"        # free tier: 15 requests / minute
+      LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://api.groq.com/openai/v1' }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+      LLM_MODEL: ${{ vars.LLM_MODEL || 'llama-3.3-70b-versatile' }}
+      LLM_MIN_INTERVAL: "3"          # stay under free-tier request limits; 429s are retried
       MAX_ARTICLES_PER_SITE: "8"
       PYTHONUNBUFFERED: "1"
       USE_GDELT: "0"                 # GDELT rate-limits shared CI IPs; Bing News RSS is used instead
@@ -39,13 +40,12 @@ jobs:
           cache: pip
       - run: pip install -e ".[dev]"
 
-      - name: Check model endpoint
+      - name: Check API key
         run: |
-          curl -sS -i -X POST "$LLM_BASE_URL/chat/completions" \
-            -H "Authorization: Bearer $LLM_API_KEY" -H "Content-Type: application/json" \
-            -H "Accept: application/vnd.github+json" -H "X-GitHub-Api-Version: 2022-11-28" \
-            -d "{\"model\":\"$LLM_MODEL\",\"messages\":[{\"role\":\"user\",\"content\":\"Reply with the JSON {\\\"ok\\\": true}\"}],\"response_format\":{\"type\":\"json_object\"}}" \
-            | head -c 1500; echo
+          if [ -z "$LLM_API_KEY" ]; then
+            echo "::error::Add an LLM_API_KEY repository secret (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
 
       - name: Run pipeline
         run: dcmap run --sites data/sites_seed.csv --out data/out
