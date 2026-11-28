@@ -19,27 +19,36 @@ Data center electricity demand is growing faster than grids can connect it, and 
 
 ## Results on the seed set
 
-First full run on 15 well-known sites in the US, Ireland, Malaysia and Mexico (model: `openai/gpt-oss-120b` via Groq; sources: Bing News RSS). Scores are measured against the labels in [`data/labels_gold.csv`](data/labels_gold.csv), each of which links to its source.
+15 well-known sites in the US, Ireland, Malaysia and Mexico. Sources are Bing News RSS, and the models are `openai/gpt-oss-120b` via Groq (falling back to `gpt-oss-20b` when the daily quota runs out). Scores are measured against [`data/labels_gold.csv`](data/labels_gold.csv), where every label links to its source.
 
 ![map](docs/map.png)
 
-| | |
-|---|---|
-| Candidate articles found | 102 (62 readable, 40 blocked or paywalled) |
-| Claims extracted | 76 (45 energy, 31 opposition) |
-| **Quotes verified in source text** | **97.4%** (2 of 76 flagged as not found and excluded) |
-| **Opposition detection** | **P 0.92 · R 0.79 · F1 0.85** |
-| Energy sources, all labels | P 0.48 · R 0.48 · F1 0.48 |
-| Energy sources, excluding `grid` | P 0.55 · R 0.73 · F1 0.63 |
-| Gas / nuclear / hydro recall | 0.71 / 1.00 / 1.00 |
-| Calibration (ECE, energy) | 0.50 |
+| | v1 (first run) | v2 (current) |
+|---|---|---|
+| Candidate articles / readable | 102 / 62 | 135 / 81 |
+| Claims extracted | 76 | 107 (9 dropped as being about another facility) |
+| **Quotes verified in source text** | 97.4% | **100%** |
+| **Opposition detection** (P / R / F1) | 0.92 / 0.79 / 0.85 | **1.00 / 0.79 / 0.88** |
+| **Energy sources, all labels** (P / R / F1) | 0.48 / 0.48 / 0.48 | **0.56 / 0.65 / 0.60** |
+| Energy sources, excluding `grid` | 0.55 / 0.73 / 0.63 | 0.63 / 0.80 / 0.71 |
+| Gas F1 / nuclear recall / fuel-cell F1 | 0.71 / 1.00 / 0.67 | 0.77 / 1.00 / 0.80 |
+| Calibration error (ECE, energy) | 0.50 | 0.40 |
 
-**What the errors show**
+### What changed between v1 and v2
 
-- **"Grid" is almost never reported.** News covers *new* generation (turbines, reactor deals) and rarely states that a site simply buys from the utility. Grid accounts for 8 of the 12 false negatives. This is a limitation of news as a source, not of the extractor, and it is the main argument for adding utility filings and interconnection queues as inputs.
-- **Coverage drives recall.** Sites with few readable articles (Mount Pleasant, Loudoun, Johor, Querétaro: one outlet each) get no energy evidence at all. Sites with four or five outlets are mostly right. Opposition is easier to find because it is newsworthy by nature.
-- **Spill-over between sites.** Some false positives (e.g. batteries and fuel cells at Susquehanna) come from articles that discuss several projects at once. A per-claim entity-linking step is the next fix.
-- **Confidences are not calibrated.** The model reports 0.8 to 0.95 for almost everything, so the noisy-OR probability saturates and the threshold sweep is flat. Scoring evidence by source type and specificity would be more informative than self-reported confidence.
+The v1 error analysis pointed to four causes. Each one got a targeted fix:
+
+1. **Grid was almost never reported.** The prompt treated "grid" more narrowly than the labeling guide does. It now uses the guide's definition (a named utility serving the site, a substation or transmission line built for it), and grid recall rose from 0 to 3 of 8.
+2. **Spill-over from multi-project articles.** The model now names the facility each quote is about, and [`linking.py`](src/dcmap/linking.py) drops claims that point to a different project. This removed 9 claims, including the batteries and fuel cells wrongly attributed to Susquehanna.
+3. **Thin coverage.** A third query per site ("utility electricity"), 10 articles instead of 8, and browser-like request headers raised readable articles from 62 to 81.
+4. **Provider limits.** Model replies are now cached, and the pipeline switches model when a daily quota is hit, so a run cut short resumes instead of starting over.
+
+### Caveats
+
+- **This is a development set.** The fixes were designed after looking at errors on these same 15 sites, so v2 scores are optimistic. A fair estimate needs a held-out set of sites that was labelled before running the pipeline, and that is the next step.
+- **Small numbers.** With 23 true (site, source) pairs, one label moves F1 by about 0.03.
+- **Not fully deterministic.** Replies vary slightly between runs and models even at temperature 0.
+- **Remaining errors.** Grid is still the weakest label (it produces 5 false positives and 5 false negatives), and four sites have only one or two readable outlets. Utility filings and interconnection queues would help with both. Confidences are still overconfident (ECE 0.40), so evidence should be scored by source type rather than by the model's self-reported confidence.
 
 ## Pipeline
 
