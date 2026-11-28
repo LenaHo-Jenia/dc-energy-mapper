@@ -16,6 +16,7 @@ from pathlib import Path
 
 import pandas as pd
 
+from .schema import GroundedClaim
 from . import aggregate, discover, evaluate, extract, fetch, mapviz, sites
 
 
@@ -26,6 +27,8 @@ def cmd_discover(a):
     extra = pd.read_csv(a.extra_urls) if a.extra_urls else None
     docs = discover.discover(s, extra_urls=extra)
     docs.to_csv(a.out / "documents.csv", index=False)
+    if docs.empty:
+        raise SystemExit("[discover] no documents found - check network access / rate limits")
     print(f"[discover] {len(docs)} documents for {docs.site_id.nunique()} sites")
 
 
@@ -42,8 +45,8 @@ def cmd_extract(a):
         for c in extract.extract_document(site, {**d, "text": page["text"]}, threshold=a.grounding):
             claims.append(c.model_dump())
         if i % 10 == 0:
-            print(f"[extract] {i}/{len(docs)} docs, {len(claims)} claims, {time.time() - t0:.0f}s")
-    df = pd.DataFrame(claims)
+            print(f"[extract] {i}/{len(docs)} docs, {len(claims)} claims, {time.time() - t0:.0f}s", flush=True)
+    df = pd.DataFrame(claims, columns=list(GroundedClaim.model_fields))
     df.to_csv(a.out / "claims.csv", index=False)
     print(f"[extract] {len(df)} claims ({failed} pages unreadable)")
     print(json.dumps(evaluate.grounding_report(df), indent=2))

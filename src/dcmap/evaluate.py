@@ -93,7 +93,7 @@ def evaluate(pred: pd.DataFrame, gold: pd.DataFrame, threshold: float = 0.5) -> 
 def grounding_report(claims: pd.DataFrame) -> dict:
     """How often the model's quotes survived verification - a hallucination proxy."""
     if not len(claims):
-        return {}
+        return {"n_claims": 0}
     by_kind = claims.groupby("kind")["grounded"].mean().round(3).to_dict()
     return {"n_claims": int(len(claims)), "grounded_rate": round(float(claims["grounded"].mean()), 3),
             "grounded_rate_by_kind": by_kind}
