@@ -64,7 +64,10 @@ def openai_llm(system: str, user: str) -> str:
     import requests
 
     url = settings.llm_base_url.rstrip("/") + "/chat/completions"
-    headers = {"Authorization": f"Bearer {settings.llm_api_key}", "Content-Type": "application/json"}
+    headers = {"Authorization": f"Bearer {settings.llm_api_key}", "Content-Type": "application/json",
+               "Accept": "application/json"}
+    if "models.github.ai" in url:
+        headers.update({"Accept": "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28"})
     body = {"model": settings.llm_model, "temperature": 0,
             "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
