@@ -29,9 +29,10 @@ jobs:
       LLM_MODEL: openai/gpt-4o-mini
       LLM_MIN_INTERVAL: "4.5"        # free tier: 15 requests / minute
       MAX_ARTICLES_PER_SITE: "8"
+      PYTHONUNBUFFERED: "1"
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
           cache: pip
