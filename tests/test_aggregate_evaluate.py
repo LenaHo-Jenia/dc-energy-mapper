@@ -69,3 +69,10 @@ def test_ece_perfect_and_bad():
     import numpy as np
     assert ece(np.array([1.0, 1.0]), np.array([1, 1])) == 0.0
     assert ece(np.array([0.9, 0.9]), np.array([0, 0])) == pytest.approx(0.9)
+
+
+def test_cancelled_plans_are_not_counted(sites_df):
+    c = claim("s1", "gas", 0.9, "a.example")
+    c["status"] = "cancelled"
+    s = summarise(pd.DataFrame([c, claim("s1", "hydro", 0.9, "a.example")]), sites_df).set_index("site_id")
+    assert s.loc["s1", "energy_sources"] == "hydro"

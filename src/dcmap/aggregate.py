@@ -55,7 +55,8 @@ def summarise(claims: pd.DataFrame, sites: pd.DataFrame, min_conf: float = 0.5) 
     for _, site in sites.iterrows():
         sid = site["site_id"]
         sc = g[g["site_id"] == sid] if len(g) else g
-        en = sc[sc["kind"] == "energy"] if len(sc) else sc
+        # a cancelled plan is not a planned energy source
+        en = sc[(sc["kind"] == "energy") & (sc["status"].fillna("") != "cancelled")] if len(sc) else sc
         op = sc[sc["kind"] == "opposition"] if len(sc) else sc
 
         row = {k: site[k] for k in ["site_id", "name", "operator", "city", "region", "country", "lat", "lon"]}
