@@ -5,7 +5,6 @@ import html
 
 import folium
 import pandas as pd
-from folium.plugins import MarkerCluster
 
 COLORS = {
     "gas": "#d9480f", "coal": "#495057", "diesel": "#862e9c",
@@ -39,11 +38,12 @@ def _popup(row: pd.Series, claims: pd.DataFrame | None) -> str:
 def build_map(summary: pd.DataFrame, claims: pd.DataFrame | None = None) -> folium.Map:
     m = folium.Map(location=[25, -30], zoom_start=2, tiles=None)
     folium.TileLayer(
-        "https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png",
-        attr="&copy; OpenStreetMap contributors &copy; CARTO", name="Light", control=False,
+        "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+        attr="Tiles &copy; Esri &mdash; Esri, HERE, Garmin, &copy; OpenStreetMap contributors",
+        name="Light gray", control=False, max_zoom=16,
     ).add_to(m)
     layers = {
-        "All sites": MarkerCluster(name="All sites").add_to(m),
+        "All sites": folium.FeatureGroup(name="All sites").add_to(m),
         "Opposition documented": folium.FeatureGroup(name="Opposition documented").add_to(m),
     }
     for _, r in summary.iterrows():
@@ -69,4 +69,7 @@ def build_map(summary: pd.DataFrame, claims: pd.DataFrame | None = None) -> foli
         "<span style='display:inline-block;width:10px;height:10px;border:2px dashed #c92a2a;border-radius:50%;margin-right:6px'></span>"
         "opposition documented</div></div>"))
     folium.LayerControl(collapsed=False).add_to(m)
+    if len(summary):
+        m.fit_bounds([[summary["lat"].min() - 4, summary["lon"].min() - 6],
+                      [summary["lat"].max() + 4, summary["lon"].max() + 6]])
     return m
