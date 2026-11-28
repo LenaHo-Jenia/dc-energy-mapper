@@ -43,7 +43,8 @@ def cmd_extract(a):
             continue
         site = {"site_id": d["site_id"], **s.loc[d["site_id"]].to_dict()}
         try:
-            found = extract.extract_document(site, {**d, "text": page["text"]}, threshold=a.grounding)
+            found = extract.extract_document(site, {**d, "text": page["text"]}, threshold=a.grounding,
+                                             llm=extract.cached_llm(extract.openai_llm))
         except RuntimeError as e:
             llm_errors += 1
             print(f"[extract] {d['url']}: {e}", flush=True)

@@ -122,3 +122,41 @@ def test_resolve_model_falls_back(monkeypatch):
     monkeypatch.setattr(requests, "get", lambda *a, **k: R())
     monkeypatch.setattr(ex, "_resolved_model", None)
     assert ex.resolve_model() == "openai/gpt-oss-20b"
+
+
+def test_quota_switches_model(monkeypatch):
+    import requests
+    import dcmap.extract as ex
+
+    class Resp:
+        def __init__(self, code, payload=None, headers=None):
+            self.status_code, self._p, self.text = code, payload, ""
+            self.headers, self.ok = headers or {}, code < 400
+
+        def json(self):
+            return self._p
+
+    sent = []
+    replies = [Resp(429, headers={"retry-after": "900"}),
+               Resp(200, {"choices": [{"message": {"content": "{}"}}]})]
+
+    def fake_post(url, json, headers, timeout):
+        sent.append(json["model"])
+        return replies.pop(0)
+
+    monkeypatch.setattr(requests, "post", fake_post)
+    monkeypatch.setattr(ex.time, "sleep", lambda s: None)
+    monkeypatch.setattr(ex, "_resolved_model", "big-model")
+    monkeypatch.setattr(ex, "_fallbacks", ["small-model"])
+    assert ex.openai_llm("s", "u") == "{}"
+    assert sent == ["big-model", "small-model"]
+
+
+def test_cached_llm_reuses_replies(tmp_path, monkeypatch):
+    import dcmap.extract as ex
+
+    monkeypatch.setattr(ex, "LLM_CACHE", tmp_path)
+    calls = []
+    llm = ex.cached_llm(lambda s, u: calls.append(u) or '{"x": 1}')
+    assert llm("s", "u") == llm("s", "u") == '{"x": 1}'
+    assert len(calls) == 1

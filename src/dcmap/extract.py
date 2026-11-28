@@ -4,7 +4,9 @@ from __future__ import annotations
 import json
 import re
 import time
+from pathlib import Path
 from typing import Callable
+import hashlib
 
 from pydantic import ValidationError
 
@@ -45,7 +47,7 @@ JSON shape:
  "opposition": [{"type": "protest|lawsuit|permit_challenge|zoning_dispute|public_hearing_objection|petition|moratorium|other", "facility": str,
                  "actors": [str], "concerns": [str], "quote": str, "confidence": number}]}"""
 
-MAX_CHARS = 14000
+MAX_CHARS = 9000
 
 
 def build_user_prompt(site: dict, text: str) -> str:
@@ -61,6 +63,8 @@ LLMFn = Callable[[str, str], str]
 
 _last_call = 0.0
 _resolved_model: str | None = None
+_fallbacks: list[str] = []  # other served models to rotate to when one hits its quota
+LLM_CACHE = Path("data/cache/llm")
 
 # fallbacks if the configured model is not served by the provider
 PREFERRED_MODELS = [
@@ -88,7 +92,21 @@ def resolve_model() -> str:
         if pick:
             print(f"[llm] {settings.llm_model} not available, using {pick}", flush=True)
             _resolved_model = pick
+    _fallbacks[:] = [m for m in PREFERRED_MODELS if m in available and m != _resolved_model]
     return _resolved_model
+
+
+def cached_llm(llm: "LLMFn") -> "LLMFn":
+    """Wrap an LLM call with an on-disk cache keyed by the prompt, so interrupted runs can resume."""
+    def wrapper(system: str, user: str) -> str:
+        LLM_CACHE.mkdir(parents=True, exist_ok=True)
+        path = LLM_CACHE / (hashlib.sha1((system + "\x00" + user).encode()).hexdigest() + ".json")
+        if path.exists():
+            return json.loads(path.read_text())["reply"]
+        reply = llm(system, user)
+        path.write_text(json.dumps({"reply": reply}))
+        return reply
+    return wrapper
 
 
 def openai_llm(system: str, user: str) -> str:
@@ -98,7 +116,7 @@ def openai_llm(system: str, user: str) -> str:
     with any provider that speaks the chat-completions format. Requests are spaced by
     LLM_MIN_INTERVAL and retried on 429/5xx.
     """
-    global _last_call
+    global _last_call, _resolved_model
     import requests
 
     url = settings.llm_base_url.rstrip("/") + "/chat/completions"
@@ -119,6 +137,12 @@ def openai_llm(system: str, user: str) -> str:
             continue
         if r.status_code == 429 or r.status_code >= 500:
             delay = float(r.headers.get("retry-after", 0) or 0) or min(90, 10 * 2 ** attempt)
+            if r.status_code == 429 and delay > 60 and _fallbacks:
+                # long wait = daily quota for this model; quotas are per model, so switch
+                _resolved_model = _fallbacks.pop(0)
+                body["model"] = _resolved_model
+                print(f"[llm] quota reached, switching to {_resolved_model}", flush=True)
+                continue
             print(f"[llm] {r.status_code}, retrying in {delay:.0f}s", flush=True)
             time.sleep(delay)
             continue
