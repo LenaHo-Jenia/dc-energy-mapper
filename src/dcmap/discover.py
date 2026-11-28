@@ -116,10 +116,11 @@ def discover(sites: pd.DataFrame, extra_urls: pd.DataFrame | None = None,
     with requests.Session() as s:
         for _, site in sites.iterrows():
             arts, source = [], "gdelt"
-            try:
-                arts = gdelt_search(build_query(site["search_terms"]), session=s)
-            except requests.RequestException as e:
-                print(f"[discover] {site['site_id']}: gdelt {type(e).__name__}", flush=True)
+            if settings.use_gdelt:
+                try:
+                    arts = gdelt_search(build_query(site["search_terms"]), session=s)
+                except requests.RequestException as e:
+                    print(f"[discover] {site['site_id']}: gdelt {type(e).__name__}", flush=True)
             if not arts:
                 source = "bing"
                 for q in (f"{site['search_terms']} power", f"{site['search_terms']} opposition"):
@@ -142,7 +143,7 @@ def discover(sites: pd.DataFrame, extra_urls: pd.DataFrame | None = None,
                     "language": a.get("language", ""),
                     "origin": a.get("origin", "gdelt"),
                 })
-            time.sleep(pause)
+            time.sleep(pause if settings.use_gdelt else 1.0)
 
     out = pd.DataFrame(rows, columns=["site_id", "url", "title", "published", "domain", "language", "origin"])
     if extra_urls is not None and len(extra_urls):
