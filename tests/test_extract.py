@@ -65,3 +65,31 @@ def test_retry_on_invalid_json(article_text):
     claims = extract_document(SITE, {"url": "u", "text": article_text}, llm=flaky)
     assert len(calls) == 2 and claims
     assert "previous answer was invalid" in calls[1]
+
+
+def test_openai_llm_http(monkeypatch):
+    import dcmap.extract as ex
+
+    calls = []
+
+    class Resp:
+        def __init__(self, code, payload=None, text=""):
+            self.status_code, self._p, self.text, self.headers = code, payload, text, {}
+            self.ok = code < 400
+
+        def json(self):
+            return self._p
+
+    replies = [Resp(400, text="response_format not supported"),
+               Resp(429), Resp(200, {"choices": [{"message": {"content": '{"is_about_site": false}'}}]})]
+
+    def fake_post(url, json, headers, timeout):
+        calls.append(dict(json))
+        return replies.pop(0)
+
+    import requests
+    monkeypatch.setattr(requests, "post", fake_post)
+    monkeypatch.setattr(ex.time, "sleep", lambda s: None)
+    out = ex.openai_llm("sys", "user")
+    assert out == '{"is_about_site": false}'
+    assert "response_format" in calls[0] and "response_format" not in calls[-1]

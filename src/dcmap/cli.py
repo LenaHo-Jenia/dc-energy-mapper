@@ -35,20 +35,27 @@ def cmd_discover(a):
 def cmd_extract(a):
     s = sites.load_sites(a.sites).set_index("site_id")
     docs = pd.read_csv(a.out / "documents.csv")
-    claims, t0, failed = [], time.time(), 0
+    claims, t0, failed, llm_errors = [], time.time(), 0, 0
     for i, d in enumerate(docs.to_dict("records"), 1):
         page = fetch.fetch(d["url"])
         if not page["ok"]:
             failed += 1
             continue
         site = {"site_id": d["site_id"], **s.loc[d["site_id"]].to_dict()}
-        for c in extract.extract_document(site, {**d, "text": page["text"]}, threshold=a.grounding):
-            claims.append(c.model_dump())
+        try:
+            found = extract.extract_document(site, {**d, "text": page["text"]}, threshold=a.grounding)
+        except RuntimeError as e:
+            llm_errors += 1
+            print(f"[extract] {d['url']}: {e}", flush=True)
+            if llm_errors >= 5 and not claims:
+                raise SystemExit("[extract] LLM endpoint is failing - stopping")
+            continue
+        claims.extend(c.model_dump() for c in found)
         if i % 10 == 0:
             print(f"[extract] {i}/{len(docs)} docs, {len(claims)} claims, {time.time() - t0:.0f}s", flush=True)
     df = pd.DataFrame(claims, columns=list(GroundedClaim.model_fields))
     df.to_csv(a.out / "claims.csv", index=False)
-    print(f"[extract] {len(df)} claims ({failed} pages unreadable)")
+    print(f"[extract] {len(df)} claims ({failed} pages unreadable, {llm_errors} LLM errors)")
     print(json.dumps(evaluate.grounding_report(df), indent=2))
 
 

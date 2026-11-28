@@ -54,24 +54,42 @@ _last_call = 0.0
 
 
 def openai_llm(system: str, user: str) -> str:
-    """Call any OpenAI-compatible chat endpoint, spacing requests for free-tier rate limits."""
+    """POST to any OpenAI-compatible /chat/completions endpoint.
+
+    Plain HTTP rather than the SDK, because some gateways (e.g. GitHub Models)
+    answer with content types the SDK does not parse. Requests are spaced by
+    LLM_MIN_INTERVAL and retried on 429/5xx.
+    """
     global _last_call
-    from openai import BadRequestError, OpenAI
+    import requests
 
-    wait = settings.llm_min_interval - (time.monotonic() - _last_call)
-    if wait > 0:
-        time.sleep(wait)
-    _last_call = time.monotonic()
+    url = settings.llm_base_url.rstrip("/") + "/chat/completions"
+    headers = {"Authorization": f"Bearer {settings.llm_api_key}", "Content-Type": "application/json"}
+    body = {"model": settings.llm_model, "temperature": 0,
+            "response_format": {"type": "json_object"},
+            "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
 
-    client = OpenAI(base_url=settings.llm_base_url, api_key=settings.llm_api_key, max_retries=6)
-    kwargs = dict(model=settings.llm_model, temperature=0,
-                  messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
-    try:
-        resp = client.chat.completions.create(response_format={"type": "json_object"}, **kwargs)
-    except BadRequestError:
-        # some providers do not support JSON mode; the prompt already asks for JSON
-        resp = client.chat.completions.create(**kwargs)
-    return resp.choices[0].message.content or "{}"
+    for attempt in range(6):
+        wait = settings.llm_min_interval - (time.monotonic() - _last_call)
+        if wait > 0:
+            time.sleep(wait)
+        _last_call = time.monotonic()
+        r = requests.post(url, json=body, headers=headers, timeout=120)
+        if r.status_code == 400 and "response_format" in r.text:
+            body.pop("response_format")  # provider without JSON mode; the prompt asks for JSON anyway
+            continue
+        if r.status_code == 429 or r.status_code >= 500:
+            delay = float(r.headers.get("retry-after", 0) or 0) or min(60, 5 * 2 ** attempt)
+            print(f"[llm] {r.status_code}, retrying in {delay:.0f}s", flush=True)
+            time.sleep(delay)
+            continue
+        if not r.ok:
+            raise RuntimeError(f"LLM endpoint returned {r.status_code}: {r.text[:300]}")
+        try:
+            return r.json()["choices"][0]["message"]["content"] or "{}"
+        except (ValueError, KeyError, IndexError):
+            raise RuntimeError(f"unexpected LLM reply ({r.headers.get('content-type')}): {r.text[:300]}")
+    raise RuntimeError("LLM endpoint kept failing after retries")
 
 
 def parse(raw: str) -> DocumentExtraction:
