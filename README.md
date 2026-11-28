@@ -17,6 +17,30 @@ Every data point is tied to a **verbatim quote that is checked against the sourc
 
 Data center electricity demand is growing faster than grids can connect it, and operators are increasingly building their own on-site generation. For investors this creates questions that disclosures do not answer in a structured way: which sites lock in new gas capacity, which depend on nuclear deals, and which face local resistance that could delay or block them. The information exists, but it is scattered across local news, utility filings and press releases.
 
+## Results on the seed set
+
+First full run on 15 well-known sites in the US, Ireland, Malaysia and Mexico (model: `openai/gpt-oss-120b` via Groq; sources: Bing News RSS). Scores are measured against the labels in [`data/labels_gold.csv`](data/labels_gold.csv), each of which links to its source.
+
+![map](docs/map.png)
+
+| | |
+|---|---|
+| Candidate articles found | 102 (62 readable, 40 blocked or paywalled) |
+| Claims extracted | 76 (45 energy, 31 opposition) |
+| **Quotes verified in source text** | **97.4%** (2 of 76 flagged as not found and excluded) |
+| **Opposition detection** | **P 0.92 · R 0.79 · F1 0.85** |
+| Energy sources, all labels | P 0.48 · R 0.48 · F1 0.48 |
+| Energy sources, excluding `grid` | P 0.55 · R 0.73 · F1 0.63 |
+| Gas / nuclear / hydro recall | 0.71 / 1.00 / 1.00 |
+| Calibration (ECE, energy) | 0.50 |
+
+**What the errors show**
+
+- **"Grid" is almost never reported.** News covers *new* generation (turbines, reactor deals) and rarely states that a site simply buys from the utility. Grid accounts for 8 of the 12 false negatives. This is a limitation of news as a source, not of the extractor, and it is the main argument for adding utility filings and interconnection queues as inputs.
+- **Coverage drives recall.** Sites with few readable articles (Mount Pleasant, Loudoun, Johor, Querétaro: one outlet each) get no energy evidence at all. Sites with four or five outlets are mostly right. Opposition is easier to find because it is newsworthy by nature.
+- **Spill-over between sites.** Some false positives (e.g. batteries and fuel cells at Susquehanna) come from articles that discuss several projects at once. A per-claim entity-linking step is the next fix.
+- **Confidences are not calibrated.** The model reports 0.8 to 0.95 for almost everything, so the noisy-OR probability saturates and the threshold sweep is flat. Scoring evidence by source type and specificity would be more informative than self-reported confidence.
+
 ## Pipeline
 
 ```mermaid
