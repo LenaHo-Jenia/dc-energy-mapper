@@ -53,3 +53,17 @@ def test_query_and_dedupe():
         {"url": "https://c.com/z", "title": "Fresh"},
     ]
     assert [a["url"] for a in dedupe_articles(arts)] == ["https://a.com/x?utm=1", "https://c.com/z"]
+
+
+def test_bing_rss_parsing():
+    from dcmap.discover import parse_bing_rss
+    xml = """<?xml version="1.0"?><rss><channel>
+    <item><title>Gas plant for data center</title>
+    <link>http://www.bing.com/news/apiclick.aspx?ref=FexRss&amp;aid=&amp;url=https%3a%2f%2fnews.example.com%2fa%3fid%3d1&amp;c=1</link>
+    <pubDate>Tue, 14 Apr 2026 20:00:00 GMT</pubDate></item>
+    <item><title>Direct link</title><link>https://other.example.org/b</link><pubDate></pubDate></item>
+    </channel></rss>"""
+    arts = parse_bing_rss(xml)
+    assert arts[0]["url"] == "https://news.example.com/a?id=1"
+    assert arts[0]["domain"] == "news.example.com" and arts[0]["seendate"] == "20260414T200000Z"
+    assert arts[1]["url"] == "https://other.example.org/b"

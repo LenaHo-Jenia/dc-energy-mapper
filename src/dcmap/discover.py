@@ -1,13 +1,16 @@
 """Find candidate documents for each site.
 
-Default source is the GDELT DOC 2.0 API (free, no key, global news coverage).
-Extra URLs (utility filings, press releases, PUC dockets...) can be added per
+Sources, in order: the GDELT DOC 2.0 API (free, no key, global news coverage)
+and Bing News RSS as a fallback when GDELT is rate-limited or returns nothing
+(GDELT throttles shared cloud IPs such as CI runners). Extra URLs (utility filings, press releases, PUC dockets...) can be added per
 site through a CSV with columns `site_id,url`.
 """
 from __future__ import annotations
 
 import time
-from urllib.parse import urlparse
+import xml.etree.ElementTree as ET
+from email.utils import parsedate_to_datetime
+from urllib.parse import parse_qs, quote_plus, urlparse
 
 import pandas as pd
 import requests
@@ -15,6 +18,7 @@ import requests
 from .config import settings
 
 GDELT_URL = "https://api.gdeltproject.org/api/v2/doc/doc"
+BING_RSS = "https://www.bing.com/news/search?q={q}&format=rss&count=30"
 
 # Terms that make an article worth fetching for either research question.
 ENERGY_TERMS = [
@@ -42,18 +46,52 @@ def gdelt_search(query: str, timespan: str | None = None, max_records: int = 50,
         "timespan": timespan or settings.gdelt_timespan,
         "sort": "HybridRel",
     }
-    for attempt in range(3):
+    for attempt in range(2):
         r = s.get(GDELT_URL, params=params, timeout=30,
                   headers={"User-Agent": settings.user_agent})
         if r.status_code == 429:  # GDELT asks for ~5s between calls
-            time.sleep(6 * (attempt + 1))
+            time.sleep(6)
             continue
         r.raise_for_status()
         try:
             return r.json().get("articles", [])
         except ValueError:  # GDELT returns plain text on malformed queries
+            print(f"[discover] gdelt: non-JSON reply: {r.text[:120]!r}", flush=True)
             return []
+    print("[discover] gdelt: rate limited", flush=True)
     return []
+
+
+def _unwrap_bing(link: str) -> str:
+    """Bing RSS links go through a click-tracking redirect; the target is in `url=`."""
+    qs = parse_qs(urlparse(link).query)
+    return qs.get("url", [link])[0]
+
+
+def parse_bing_rss(xml_text: str) -> list[dict]:
+    out = []
+    root = ET.fromstring(xml_text)
+    for item in root.iter("item"):
+        url = _unwrap_bing(item.findtext("link", ""))
+        date = item.findtext("pubDate", "")
+        try:
+            date = parsedate_to_datetime(date).strftime("%Y%m%dT%H%M%SZ") if date else ""
+        except (TypeError, ValueError):
+            pass
+        out.append({"url": url, "title": item.findtext("title", ""), "seendate": date,
+                    "domain": urlparse(url).netloc, "language": "English"})
+    return out
+
+
+def bing_news_search(query: str, session: requests.Session | None = None) -> list[dict]:
+    s = session or requests.Session()
+    r = s.get(BING_RSS.format(q=quote_plus(query)), timeout=30,
+              headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"})
+    r.raise_for_status()
+    try:
+        return parse_bing_rss(r.text)
+    except ET.ParseError:
+        return []
 
 
 def dedupe_articles(articles: list[dict]) -> list[dict]:
@@ -77,11 +115,21 @@ def discover(sites: pd.DataFrame, extra_urls: pd.DataFrame | None = None,
     rows = []
     with requests.Session() as s:
         for _, site in sites.iterrows():
+            arts, source = [], "gdelt"
             try:
                 arts = gdelt_search(build_query(site["search_terms"]), session=s)
             except requests.RequestException as e:
-                print(f"[discover] {site['site_id']}: {e}")
-                arts = []
+                print(f"[discover] {site['site_id']}: gdelt {type(e).__name__}", flush=True)
+            if not arts:
+                source = "bing"
+                for q in (f"{site['search_terms']} power", f"{site['search_terms']} opposition"):
+                    try:
+                        arts += bing_news_search(q, session=s)
+                    except requests.RequestException as e:
+                        print(f"[discover] {site['site_id']}: bing {type(e).__name__}", flush=True)
+            for a in arts:
+                a["origin"] = source
+            print(f"[discover] {site['site_id']}: {len(arts)} hits via {source}", flush=True)
             # prefer English for the first pass; other languages are kept as backup
             arts.sort(key=lambda a: a.get("language", "") != "English")
             for a in dedupe_articles(arts)[:per_site]:
@@ -92,7 +140,7 @@ def discover(sites: pd.DataFrame, extra_urls: pd.DataFrame | None = None,
                     "published": a.get("seendate", ""),
                     "domain": a.get("domain", urlparse(a.get("url", "")).netloc),
                     "language": a.get("language", ""),
-                    "origin": "gdelt",
+                    "origin": a.get("origin", "gdelt"),
                 })
             time.sleep(pause)
 
