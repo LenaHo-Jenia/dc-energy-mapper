@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import time
 from typing import Callable
 
 from pydantic import ValidationError
@@ -49,16 +50,27 @@ def build_user_prompt(site: dict, text: str) -> str:
 LLMFn = Callable[[str, str], str]
 
 
-def openai_llm(system: str, user: str) -> str:
-    from openai import OpenAI
+_last_call = 0.0
 
-    client = OpenAI(base_url=settings.llm_base_url, api_key=settings.llm_api_key)
-    resp = client.chat.completions.create(
-        model=settings.llm_model,
-        temperature=0,
-        response_format={"type": "json_object"},
-        messages=[{"role": "system", "content": system}, {"role": "user", "content": user}],
-    )
+
+def openai_llm(system: str, user: str) -> str:
+    """Call any OpenAI-compatible chat endpoint, spacing requests for free-tier rate limits."""
+    global _last_call
+    from openai import BadRequestError, OpenAI
+
+    wait = settings.llm_min_interval - (time.monotonic() - _last_call)
+    if wait > 0:
+        time.sleep(wait)
+    _last_call = time.monotonic()
+
+    client = OpenAI(base_url=settings.llm_base_url, api_key=settings.llm_api_key, max_retries=6)
+    kwargs = dict(model=settings.llm_model, temperature=0,
+                  messages=[{"role": "system", "content": system}, {"role": "user", "content": user}])
+    try:
+        resp = client.chat.completions.create(response_format={"type": "json_object"}, **kwargs)
+    except BadRequestError:
+        # some providers do not support JSON mode; the prompt already asks for JSON
+        resp = client.chat.completions.create(**kwargs)
     return resp.choices[0].message.content or "{}"
 
 
