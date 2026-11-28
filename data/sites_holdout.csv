@@ -1,0 +1,13 @@
+site_id,name,operator,city,region,country,lat,lon,search_terms
+meta-prometheus,Prometheus,Meta,New Albany,Ohio,US,40.08,-82.78,"Meta Prometheus New Albany"
+aws-rainier,Project Rainier,Amazon Web Services,New Carlisle,Indiana,US,41.69,-86.47,"Amazon New Carlisle data center"
+project-jupiter,Project Jupiter,STACK / Oracle / OpenAI,Santa Teresa,New Mexico,US,31.86,-106.67,"Project Jupiter data center"
+stargate-saline,Stargate Saline Township,Related Digital / Oracle / OpenAI,Saline Township,Michigan,US,42.15,-83.82,"Saline Township data center"
+project-blue,Project Blue,Beale Infrastructure,Tucson,Arizona,US,32.05,-110.78,"Project Blue Tucson data center"
+homer-city,Homer City Energy Campus,Homer City Redevelopment,Homer City,Pennsylvania,US,40.53,-79.16,"Homer City data center"
+meta-el-paso,El Paso data center,Meta,El Paso,Texas,US,31.93,-106.42,"Meta El Paso data center"
+fermi-amarillo,HyperGrid / Project Matador,Fermi America,Amarillo,Texas,US,35.33,-101.62,"Fermi America Amarillo data center"
+vantage-frontier,Frontier,Vantage Data Centers,Albany,Texas,US,32.72,-99.30,"Vantage Frontier Shackelford County"
+google-cerrillos,Cerrillos data center,Google,Cerrillos,Santiago,CL,-33.50,-70.72,"Google Cerrillos data center"
+aws-aragon,AWS Aragon region,Amazon Web Services,Villanueva de Gallego,Aragon,ES,41.77,-0.83,"Amazon data centers Aragon"
+google-uruguay,Teros data center,Google,Canelones,Canelones,UY,-34.75,-55.95,"Google data center Uruguay Canelones"
