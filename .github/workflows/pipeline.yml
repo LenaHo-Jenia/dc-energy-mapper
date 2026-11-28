@@ -23,7 +23,7 @@ concurrency:
 jobs:
   run:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 110
     env:
       LLM_BASE_URL: ${{ vars.LLM_BASE_URL || 'https://api.groq.com/openai/v1' }}
       LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
@@ -47,8 +47,23 @@ jobs:
             exit 1
           fi
 
+      # pages and LLM replies are cached between runs, so a run cut short by
+      # provider quotas resumes where it stopped instead of starting over
+      - uses: actions/cache/restore@v4
+        with:
+          path: data/cache
+          key: dcmap-cache-${{ github.run_id }}
+          restore-keys: dcmap-cache-
+
       - name: Run pipeline
+        timeout-minutes: 85
         run: dcmap run --sites data/sites_seed.csv --out data/out
+
+      - uses: actions/cache/save@v4
+        if: always()
+        with:
+          path: data/cache
+          key: dcmap-cache-${{ github.run_id }}
 
       - name: Evaluate
         run: dcmap evaluate --pred data/out/site_summary.csv --gold data/labels_gold.csv
