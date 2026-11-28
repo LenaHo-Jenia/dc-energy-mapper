@@ -90,6 +90,26 @@ def test_openai_llm_http(monkeypatch):
     import requests
     monkeypatch.setattr(requests, "post", fake_post)
     monkeypatch.setattr(ex.time, "sleep", lambda s: None)
+    monkeypatch.setattr(ex, "_resolved_model", "some-model")
     out = ex.openai_llm("sys", "user")
     assert out == '{"is_about_site": false}'
     assert "response_format" in calls[0] and "response_format" not in calls[-1]
+
+
+def test_parse_strips_reasoning_block():
+    raw = "<think>let me look at the text</think>" + fake_llm_response()
+    assert parse(raw).is_about_site
+
+
+def test_resolve_model_falls_back(monkeypatch):
+    import requests
+    import dcmap.extract as ex
+
+    class R:
+        ok = True
+        def json(self):
+            return {"data": [{"id": "qwen/qwen3-32b"}, {"id": "openai/gpt-oss-20b"}]}
+
+    monkeypatch.setattr(requests, "get", lambda *a, **k: R())
+    monkeypatch.setattr(ex, "_resolved_model", None)
+    assert ex.resolve_model() == "openai/gpt-oss-20b"

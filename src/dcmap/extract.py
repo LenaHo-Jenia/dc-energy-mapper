@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import re
 import time
 from typing import Callable
 
@@ -51,6 +52,35 @@ LLMFn = Callable[[str, str], str]
 
 
 _last_call = 0.0
+_resolved_model: str | None = None
+
+# fallbacks if the configured model is not served by the provider
+PREFERRED_MODELS = [
+    "openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3-32b",
+    "meta-llama/llama-4-scout-17b-16e-instruct", "llama-3.1-8b-instant", "gpt-4o-mini",
+]
+
+
+def resolve_model() -> str:
+    """Use the configured model if the provider lists it, otherwise the best available fallback."""
+    global _resolved_model
+    if _resolved_model:
+        return _resolved_model
+    import requests
+
+    _resolved_model = settings.llm_model
+    try:
+        r = requests.get(settings.llm_base_url.rstrip("/") + "/models", timeout=30,
+                         headers={"Authorization": f"Bearer {settings.llm_api_key}"})
+        available = {m["id"] for m in r.json().get("data", [])} if r.ok else set()
+    except (requests.RequestException, ValueError):
+        available = set()
+    if available and settings.llm_model not in available:
+        pick = next((m for m in PREFERRED_MODELS if m in available), None)
+        if pick:
+            print(f"[llm] {settings.llm_model} not available, using {pick}", flush=True)
+            _resolved_model = pick
+    return _resolved_model
 
 
 def openai_llm(system: str, user: str) -> str:
@@ -66,7 +96,7 @@ def openai_llm(system: str, user: str) -> str:
     url = settings.llm_base_url.rstrip("/") + "/chat/completions"
     headers = {"Authorization": f"Bearer {settings.llm_api_key}", "Content-Type": "application/json",
                "Accept": "application/json"}
-    body = {"model": settings.llm_model, "temperature": 0,
+    body = {"model": resolve_model(), "temperature": 0,
             "response_format": {"type": "json_object"},
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}]}
 
@@ -94,7 +124,7 @@ def openai_llm(system: str, user: str) -> str:
 
 
 def parse(raw: str) -> DocumentExtraction:
-    raw = raw.strip()
+    raw = re.sub(r"<think>.*?</think>", "", raw, flags=re.S).strip()  # reasoning models
     if raw.startswith("```"):
         raw = raw.strip("`").removeprefix("json").strip()
     return DocumentExtraction.model_validate(json.loads(raw))
