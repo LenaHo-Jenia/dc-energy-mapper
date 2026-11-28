@@ -2,20 +2,20 @@
   "n_sites": 15,
   "threshold": 0.5,
   "energy_micro": {
-    "precision": 0.478,
-    "recall": 0.478,
-    "f1": 0.478,
-    "tp": 11,
+    "precision": 0.556,
+    "recall": 0.652,
+    "f1": 0.6,
+    "tp": 15,
     "fp": 12,
-    "fn": 12
+    "fn": 8
   },
   "energy_per_label": {
     "battery": {
-      "precision": 0.333,
+      "precision": 0.5,
       "recall": 1.0,
-      "f1": 0.5,
+      "f1": 0.667,
       "tp": 1,
-      "fp": 2,
+      "fp": 1,
       "fn": 0
     },
     "diesel": {
@@ -27,28 +27,28 @@
       "fn": 1
     },
     "fuel_cell": {
-      "precision": 0.5,
+      "precision": 0.667,
       "recall": 1.0,
-      "f1": 0.667,
+      "f1": 0.8,
       "tp": 2,
-      "fp": 2,
+      "fp": 1,
       "fn": 0
     },
     "gas": {
-      "precision": 0.714,
+      "precision": 0.833,
       "recall": 0.714,
-      "f1": 0.714,
+      "f1": 0.769,
       "tp": 5,
-      "fp": 2,
+      "fp": 1,
       "fn": 2
     },
     "grid": {
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
-      "tp": 0,
-      "fp": 3,
-      "fn": 8
+      "precision": 0.375,
+      "recall": 0.375,
+      "f1": 0.375,
+      "tp": 3,
+      "fp": 5,
+      "fn": 5
     },
     "hydro": {
       "precision": 1.0,
@@ -59,11 +59,11 @@
       "fn": 0
     },
     "nuclear": {
-      "precision": 0.667,
+      "precision": 0.5,
       "recall": 1.0,
-      "f1": 0.8,
+      "f1": 0.667,
       "tp": 2,
-      "fp": 1,
+      "fp": 2,
       "fn": 0
     },
     "other": {
@@ -75,112 +75,112 @@
       "fn": 0
     },
     "solar": {
-      "precision": 0.0,
-      "recall": 0.0,
-      "f1": 0.0,
-      "tp": 0,
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "tp": 1,
       "fp": 0,
-      "fn": 1
+      "fn": 0
     }
   },
   "opposition": {
-    "precision": 0.917,
+    "precision": 1.0,
     "recall": 0.786,
-    "f1": 0.846,
+    "f1": 0.88,
     "tp": 11,
-    "fp": 1,
+    "fp": 0,
     "fn": 3
   },
-  "ece_energy": 0.4977,
+  "ece_energy": 0.3985,
   "threshold_sweep": [
     {
       "threshold": 0.1,
-      "precision": 0.478,
-      "recall": 0.478,
-      "f1": 0.478,
-      "tp": 11,
+      "precision": 0.556,
+      "recall": 0.652,
+      "f1": 0.6,
+      "tp": 15,
       "fp": 12,
-      "fn": 12
+      "fn": 8
     },
     {
       "threshold": 0.2,
-      "precision": 0.478,
-      "recall": 0.478,
-      "f1": 0.478,
-      "tp": 11,
+      "precision": 0.556,
+      "recall": 0.652,
+      "f1": 0.6,
+      "tp": 15,
       "fp": 12,
-      "fn": 12
+      "fn": 8
     },
     {
       "threshold": 0.3,
-      "precision": 0.478,
-      "recall": 0.478,
-      "f1": 0.478,
-      "tp": 11,
+      "precision": 0.556,
+      "recall": 0.652,
+      "f1": 0.6,
+      "tp": 15,
       "fp": 12,
-      "fn": 12
+      "fn": 8
     },
     {
       "threshold": 0.4,
-      "precision": 0.478,
-      "recall": 0.478,
-      "f1": 0.478,
-      "tp": 11,
+      "precision": 0.556,
+      "recall": 0.652,
+      "f1": 0.6,
+      "tp": 15,
       "fp": 12,
-      "fn": 12
+      "fn": 8
     },
     {
       "threshold": 0.5,
-      "precision": 0.478,
-      "recall": 0.478,
-      "f1": 0.478,
-      "tp": 11,
+      "precision": 0.556,
+      "recall": 0.652,
+      "f1": 0.6,
+      "tp": 15,
       "fp": 12,
-      "fn": 12
+      "fn": 8
     },
     {
       "threshold": 0.6,
-      "precision": 0.478,
-      "recall": 0.478,
-      "f1": 0.478,
-      "tp": 11,
+      "precision": 0.556,
+      "recall": 0.652,
+      "f1": 0.6,
+      "tp": 15,
       "fp": 12,
-      "fn": 12
+      "fn": 8
     },
     {
       "threshold": 0.7,
-      "precision": 0.478,
-      "recall": 0.478,
-      "f1": 0.478,
-      "tp": 11,
+      "precision": 0.556,
+      "recall": 0.652,
+      "f1": 0.6,
+      "tp": 15,
       "fp": 12,
-      "fn": 12
+      "fn": 8
     },
     {
       "threshold": 0.8,
-      "precision": 0.478,
-      "recall": 0.478,
-      "f1": 0.478,
-      "tp": 11,
+      "precision": 0.556,
+      "recall": 0.652,
+      "f1": 0.6,
+      "tp": 15,
       "fp": 12,
-      "fn": 12
+      "fn": 8
     },
     {
       "threshold": 0.9,
-      "precision": 0.476,
-      "recall": 0.435,
-      "f1": 0.455,
-      "tp": 10,
-      "fp": 11,
-      "fn": 13
+      "precision": 0.556,
+      "recall": 0.652,
+      "f1": 0.6,
+      "tp": 15,
+      "fp": 12,
+      "fn": 8
     }
   ],
   "grounding": {
-    "n_claims": 76,
-    "grounded_rate": 0.974,
+    "n_claims": 107,
+    "grounded_rate": 1.0,
     "grounded_rate_by_kind": {
-      "energy": 0.978,
-      "opposition": 0.968
+      "energy": 1.0,
+      "opposition": 1.0
     }
   }
 }
