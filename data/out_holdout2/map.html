@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html>
+<head>
+    
+    <meta http-equiv="content-type" content="text/html; charset=UTF-8" />
+    <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.2/dist/css/bootstrap.min.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.2.0/css/all.min.css"/>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/Leaflet.awesome-markers/2.0.2/leaflet.awesome-markers.css"/>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/python-visualization/folium/folium/templates/leaflet.awesome.rotate.min.css"/>
+    
+            <meta name="viewport" content="width=device-width,
+                initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+            <style>
+                #map_0ebd7b5bd1d53d0ffebe65dea8a2fcde {
+                    position: relative;
+                    width: 100.0vw;
+                    height: 100.0vh;
+
+                    left: 0.0%;
+                    top: 0.0%;
+                }
+                .leaflet-container { font-size: 1rem; }
+            </style>
+
+            <style>html, body {
+                width: 100%;
+                height: 100%;
+                margin: 0;
+                padding: 0;
+            }
+            </style>
+
+            <style>/*
+ * Glyphicons Halflings -- the icon font used by folium's default Awesome Markers
+ * (Icon(prefix="glyphicon")). Extracted from Bootstrap 3's glyphicon rules only.
+ *
+ * folium previously loaded netdna's bootstrap-glyphicons.css, which despite its
+ * name ships a full Bootstrap-3 base stylesheet (normalize reset + global `body`
+ * rules) that leaked onto the host page (GH-1820). This file provides just the
+ * @font-face and .glyphicon/.glyphicon-* rules needed for the markers, with no
+ * page-wide side effects. Font files are served from jsDelivr.
+ */
+@font-face{font-family:'Glyphicons Halflings';src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot');src:url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.eot?#iefix') format('embedded-opentype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.woff') format('woff'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.ttf') format('truetype'),url('https://cdn.jsdelivr.net/npm/bootstrap@3.3.7/fonts/glyphicons-halflings-regular.svg#glyphicons-halflingsregular') format('svg');}.glyphicon{position:relative;top:1px;display:inline-block;font-family:'Glyphicons Halflings';font-style:normal;font-weight:normal;line-height:1;-webkit-font-smoothing:antialiased;}
+.glyphicon-asterisk:before{content:"\2a";}
+.glyphicon-plus:before{content:"\2b";}
+.glyphicon-euro:before{content:"\20ac";}
+.glyphicon-minus:before{content:"\2212";}
+.glyphicon-cloud:before{content:"\2601";}
+.glyphicon-envelope:before{content:"\2709";}
+.glyphicon-pencil:before{content:"\270f";}
+.glyphicon-glass:before{content:"\e001";}
+.glyphicon-music:before{content:"\e002";}
+.glyphicon-search:before{content:"\e003";}
+.glyphicon-heart:before{content:"\e005";}
+.glyphicon-star:before{content:"\e006";}
+.glyphicon-star-empty:before{content:"\e007";}
+.glyphicon-user:before{content:"\e008";}
+.glyphicon-film:before{content:"\e009";}
+.glyphicon-th-large:before{content:"\e010";}
+.glyphicon-th:before{content:"\e011";}
+.glyphicon-th-list:before{content:"\e012";}
+.glyphicon-ok:before{content:"\e013";}
+.glyphicon-remove:before{content:"\e014";}
+.glyphicon-zoom-in:before{content:"\e015";}
+.glyphicon-zoom-out:before{content:"\e016";}
+.glyphicon-off:before{content:"\e017";}
+.glyphicon-signal:before{content:"\e018";}
+.glyphicon-cog:before{content:"\e019";}
+.glyphicon-trash:before{content:"\e020";}
+.glyphicon-home:before{content:"\e021";}
+.glyphicon-file:before{content:"\e022";}
+.glyphicon-time:before{content:"\e023";}
+.glyphicon-road:before{content:"\e024";}
+.glyphicon-download-alt:before{content:"\e025";}
+.glyphicon-download:before{content:"\e026";}
+.glyphicon-upload:before{content:"\e027";}
+.glyphicon-inbox:before{content:"\e028";}
+.glyphicon-play-circle:before{content:"\e029";}
+.glyphicon-repeat:before{content:"\e030";}
+.glyphicon-refresh:before{content:"\e031";}
+.glyphicon-list-alt:before{content:"\e032";}
+.glyphicon-flag:before{content:"\e034";}
+.glyphicon-headphones:before{content:"\e035";}
+.glyphicon-volume-off:before{content:"\e036";}
+.glyphicon-volume-down:before{content:"\e037";}
+.glyphicon-volume-up:before{content:"\e038";}
+.glyphicon-qrcode:before{content:"\e039";}
+.glyphicon-barcode:before{content:"\e040";}
+.glyphicon-tag:before{content:"\e041";}
+.glyphicon-tags:before{content:"\e042";}
+.glyphicon-book:before{content:"\e043";}
+.glyphicon-print:before{content:"\e045";}
+.glyphicon-font:before{content:"\e047";}
+.glyphicon-bold:before{content:"\e048";}
+.glyphicon-italic:before{content:"\e049";}
+.glyphicon-text-height:before{content:"\e050";}
+.glyphicon-text-width:before{content:"\e051";}
+.glyphicon-align-left:before{content:"\e052";}
+.glyphicon-align-center:before{content:"\e053";}
+.glyphicon-align-right:before{content:"\e054";}
+.glyphicon-align-justify:before{content:"\e055";}
+.glyphicon-list:before{content:"\e056";}
+.glyphicon-indent-left:before{content:"\e057";}
+.glyphicon-indent-right:before{content:"\e058";}
+.glyphicon-facetime-video:before{content:"\e059";}
+.glyphicon-picture:before{content:"\e060";}
+.glyphicon-map-marker:before{content:"\e062";}
+.glyphicon-adjust:before{content:"\e063";}
+.glyphicon-tint:before{content:"\e064";}
+.glyphicon-edit:before{content:"\e065";}
+.glyphicon-share:before{content:"\e066";}
+.glyphicon-check:before{content:"\e067";}
+.glyphicon-move:before{content:"\e068";}
+.glyphicon-step-backward:before{content:"\e069";}
+.glyphicon-fast-backward:before{content:"\e070";}
+.glyphicon-backward:before{content:"\e071";}
+.glyphicon-play:before{content:"\e072";}
+.glyphicon-pause:before{content:"\e073";}
+.glyphicon-stop:before{content:"\e074";}
+.glyphicon-forward:before{content:"\e075";}
+.glyphicon-fast-forward:before{content:"\e076";}
+.glyphicon-step-forward:before{content:"\e077";}
+.glyphicon-eject:before{content:"\e078";}
+.glyphicon-chevron-left:before{content:"\e079";}
+.glyphicon-chevron-right:before{content:"\e080";}
+.glyphicon-plus-sign:before{content:"\e081";}
+.glyphicon-minus-sign:before{content:"\e082";}
+.glyphicon-remove-sign:before{content:"\e083";}
+.glyphicon-ok-sign:before{content:"\e084";}
+.glyphicon-question-sign:before{content:"\e085";}
+.glyphicon-info-sign:before{content:"\e086";}
+.glyphicon-screenshot:before{content:"\e087";}
+.glyphicon-remove-circle:before{content:"\e088";}
+.glyphicon-ok-circle:before{content:"\e089";}
+.glyphicon-ban-circle:before{content:"\e090";}
+.glyphicon-arrow-left:before{content:"\e091";}
+.glyphicon-arrow-right:before{content:"\e092";}
+.glyphicon-arrow-up:before{content:"\e093";}
+.glyphicon-arrow-down:before{content:"\e094";}
+.glyphicon-share-alt:before{content:"\e095";}
+.glyphicon-resize-full:before{content:"\e096";}
+.glyphicon-resize-small:before{content:"\e097";}
+.glyphicon-exclamation-sign:before{content:"\e101";}
+.glyphicon-gift:before{content:"\e102";}
+.glyphicon-leaf:before{content:"\e103";}
+.glyphicon-eye-open:before{content:"\e105";}
+.glyphicon-eye-close:before{content:"\e106";}
+.glyphicon-warning-sign:before{content:"\e107";}
+.glyphicon-plane:before{content:"\e108";}
+.glyphicon-random:before{content:"\e110";}
+.glyphicon-comment:before{content:"\e111";}
+.glyphicon-magnet:before{content:"\e112";}
+.glyphicon-chevron-up:before{content:"\e113";}
+.glyphicon-chevron-down:before{content:"\e114";}
+.glyphicon-retweet:before{content:"\e115";}
+.glyphicon-shopping-cart:before{content:"\e116";}
+.glyphicon-folder-close:before{content:"\e117";}
+.glyphicon-folder-open:before{content:"\e118";}
+.glyphicon-resize-vertical:before{content:"\e119";}
+.glyphicon-resize-horizontal:before{content:"\e120";}
+.glyphicon-hdd:before{content:"\e121";}
+.glyphicon-bullhorn:before{content:"\e122";}
+.glyphicon-certificate:before{content:"\e124";}
+.glyphicon-thumbs-up:before{content:"\e125";}
+.glyphicon-thumbs-down:before{content:"\e126";}
+.glyphicon-hand-right:before{content:"\e127";}
+.glyphicon-hand-left:before{content:"\e128";}
+.glyphicon-hand-up:before{content:"\e129";}
+.glyphicon-hand-down:before{content:"\e130";}
+.glyphicon-circle-arrow-right:before{content:"\e131";}
+.glyphicon-circle-arrow-left:before{content:"\e132";}
+.glyphicon-circle-arrow-up:before{content:"\e133";}
+.glyphicon-circle-arrow-down:before{content:"\e134";}
+.glyphicon-globe:before{content:"\e135";}
+.glyphicon-tasks:before{content:"\e137";}
+.glyphicon-filter:before{content:"\e138";}
+.glyphicon-fullscreen:before{content:"\e140";}
+.glyphicon-dashboard:before{content:"\e141";}
+.glyphicon-heart-empty:before{content:"\e143";}
+.glyphicon-link:before{content:"\e144";}
+.glyphicon-phone:before{content:"\e145";}
+.glyphicon-usd:before{content:"\e148";}
+.glyphicon-gbp:before{content:"\e149";}
+.glyphicon-sort:before{content:"\e150";}
+.glyphicon-sort-by-alphabet:before{content:"\e151";}
+.glyphicon-sort-by-alphabet-alt:before{content:"\e152";}
+.glyphicon-sort-by-order:before{content:"\e153";}
+.glyphicon-sort-by-order-alt:before{content:"\e154";}
+.glyphicon-sort-by-attributes:before{content:"\e155";}
+.glyphicon-sort-by-attributes-alt:before{content:"\e156";}
+.glyphicon-unchecked:before{content:"\e157";}
+.glyphicon-expand:before{content:"\e158";}
+.glyphicon-collapse-down:before{content:"\e159";}
+.glyphicon-collapse-up:before{content:"\e160";}
+.glyphicon-log-in:before{content:"\e161";}
+.glyphicon-flash:before{content:"\e162";}
+.glyphicon-log-out:before{content:"\e163";}
+.glyphicon-new-window:before{content:"\e164";}
+.glyphicon-record:before{content:"\e165";}
+.glyphicon-save:before{content:"\e166";}
+.glyphicon-open:before{content:"\e167";}
+.glyphicon-saved:before{content:"\e168";}
+.glyphicon-import:before{content:"\e169";}
+.glyphicon-export:before{content:"\e170";}
+.glyphicon-send:before{content:"\e171";}
+.glyphicon-floppy-disk:before{content:"\e172";}
+.glyphicon-floppy-saved:before{content:"\e173";}
+.glyphicon-floppy-remove:before{content:"\e174";}
+.glyphicon-floppy-save:before{content:"\e175";}
+.glyphicon-floppy-open:before{content:"\e176";}
+.glyphicon-credit-card:before{content:"\e177";}
+.glyphicon-transfer:before{content:"\e178";}
+.glyphicon-cutlery:before{content:"\e179";}
+.glyphicon-header:before{content:"\e180";}
+.glyphicon-compressed:before{content:"\e181";}
+.glyphicon-earphone:before{content:"\e182";}
+.glyphicon-phone-alt:before{content:"\e183";}
+.glyphicon-tower:before{content:"\e184";}
+.glyphicon-stats:before{content:"\e185";}
+.glyphicon-sd-video:before{content:"\e186";}
+.glyphicon-hd-video:before{content:"\e187";}
+.glyphicon-subtitles:before{content:"\e188";}
+.glyphicon-sound-stereo:before{content:"\e189";}
+.glyphicon-sound-dolby:before{content:"\e190";}
+.glyphicon-sound-5-1:before{content:"\e191";}
+.glyphicon-sound-6-1:before{content:"\e192";}
+.glyphicon-sound-7-1:before{content:"\e193";}
+.glyphicon-copyright-mark:before{content:"\e194";}
+.glyphicon-registration-mark:before{content:"\e195";}
+.glyphicon-cloud-download:before{content:"\e197";}
+.glyphicon-cloud-upload:before{content:"\e198";}
+.glyphicon-tree-conifer:before{content:"\e199";}
+.glyphicon-tree-deciduous:before{content:"\e200";}
+.glyphicon-briefcase:before{content:"\1f4bc";}
+.glyphicon-calendar:before{content:"\1f4c5";}
+.glyphicon-pushpin:before{content:"\1f4cc";}
+.glyphicon-paperclip:before{content:"\1f4ce";}
+.glyphicon-camera:before{content:"\1f4f7";}
+.glyphicon-lock:before{content:"\1f512";}
+.glyphicon-bell:before{content:"\1f514";}
+.glyphicon-bookmark:before{content:"\1f516";}
+.glyphicon-fire:before{content:"\1f525";}
+.glyphicon-wrench:before{content:"\1f527";}
+</style>
+
+            <script>
+                L_NO_TOUCH = false;
+                L_DISABLE_3D = false;
+            </script>
+
+        
+</head>
+<body>
+    
+    <div style='position:fixed;bottom:24px;left:24px;z-index:9999;background:white;padding:10px 12px;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.2);font:12px sans-serif'><b>Primary energy source</b><div><span style='display:inline-block;width:10px;height:10px;border-radius:50%;background:#fab005;margin-right:6px'></span>solar</div><div><span style='display:inline-block;width:10px;height:10px;border-radius:50%;background:#20c997;margin-right:6px'></span>wind</div><div><span style='display:inline-block;width:10px;height:10px;border-radius:50%;background:#c2255c;margin-right:6px'></span>geothermal</div><div><span style='display:inline-block;width:10px;height:10px;border-radius:50%;background:#868e96;margin-right:6px'></span>grid</div><div style='margin-top:6px'><span style='display:inline-block;width:10px;height:10px;border:2px dashed #c92a2a;border-radius:50%;margin-right:6px'></span>opposition documented</div></div>
+    
+            <div class="folium-map" id="map_0ebd7b5bd1d53d0ffebe65dea8a2fcde" ></div>
+        
+</body>
+<script>
+    
+    
+            var map_0ebd7b5bd1d53d0ffebe65dea8a2fcde = L.map(
+                "map_0ebd7b5bd1d53d0ffebe65dea8a2fcde",
+                {
+                    center: [25.0, -30.0],
+                    crs: L.CRS.EPSG3857,
+                    ...{
+  "zoom": 2,
+  "zoomControl": true,
+  "preferCanvas": false,
+}
+
+                }
+            );
+
+            
+
+        
+    
+            var tile_layer_79fbbb2d255180106e2213d0c7aaa03a = L.tileLayer(
+                "https://server.arcgisonline.com/ArcGIS/rest/services/Canvas/World_Light_Gray_Base/MapServer/tile/{z}/{y}/{x}",
+                {
+  "minZoom": 0,
+  "maxZoom": 16,
+  "maxNativeZoom": 16,
+  "noWrap": false,
+  "attribution": "Tiles \u0026copy; Esri \u0026mdash; Esri, HERE, Garmin, \u0026copy; OpenStreetMap contributors",
+  "subdomains": "abc",
+  "detectRetina": false,
+  "tms": false,
+  "opacity": 1,
+}
+
+            );
+        
+    
+            tile_layer_79fbbb2d255180106e2213d0c7aaa03a.addTo(map_0ebd7b5bd1d53d0ffebe65dea8a2fcde);
+        
+    
+            var feature_group_600aa6318abe18846ff0281aa013cabe = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_marker_292ad073741d8a188cbe3046ef68d4fe = L.circleMarker(
+                [32.61, -90.04],
+                {"bubblingMouseEvents": true, "color": "#ced4da", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#ced4da", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 1}
+            ).addTo(feature_group_600aa6318abe18846ff0281aa013cabe);
+        
+    
+        var popup_a24b748e8c95e7b7c7441ff025ca5a04 = L.popup({
+  "maxWidth": 380,
+});
+
+        
+            
+                var html_1d4ca0e7976be54568063a5d1dec99c9 = $(`<div id="html_1d4ca0e7976be54568063a5d1dec99c9" style="width: 100.0%; height: 100.0%;"><b>AWS Madison County campus — Amazon Web Services</b><br><small>Canton, US</small><hr><b>Energy:</b> no grounded evidence yet<br></div>`)[0];
+                popup_a24b748e8c95e7b7c7441ff025ca5a04.setContent(html_1d4ca0e7976be54568063a5d1dec99c9);
+            
+        
+
+        circle_marker_292ad073741d8a188cbe3046ef68d4fe.bindPopup(popup_a24b748e8c95e7b7c7441ff025ca5a04)
+        ;
+
+        
+    
+    
+            circle_marker_292ad073741d8a188cbe3046ef68d4fe.bindTooltip(
+                `<div>
+                     AWS Madison County campus · —
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_fb99f82427bcf00d0d7afd324df39de7 = L.circleMarker(
+                [30.97, -96.95],
+                {"bubblingMouseEvents": true, "color": "#ced4da", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#ced4da", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 7, "stroke": true, "weight": 1}
+            ).addTo(feature_group_600aa6318abe18846ff0281aa013cabe);
+        
+    
+        var popup_9c6740b238877a12a58f96845281c9ac = L.popup({
+  "maxWidth": 380,
+});
+
+        
+            
+                var html_f151d4a7134fa351c37c60d823f580fd = $(`<div id="html_f151d4a7134fa351c37c60d823f580fd" style="width: 100.0%; height: 100.0%;"><b>Stargate Milam — SB Energy / OpenAI</b><br><small>Burlington, US</small><hr><b>Energy:</b> no grounded evidence yet<br></div>`)[0];
+                popup_9c6740b238877a12a58f96845281c9ac.setContent(html_f151d4a7134fa351c37c60d823f580fd);
+            
+        
+
+        circle_marker_fb99f82427bcf00d0d7afd324df39de7.bindPopup(popup_9c6740b238877a12a58f96845281c9ac)
+        ;
+
+        
+    
+    
+            circle_marker_fb99f82427bcf00d0d7afd324df39de7.bindTooltip(
+                `<div>
+                     Stargate Milam · —
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_a526be11c5ba89394a3b75c9d380d9b1 = L.circleMarker(
+                [41.16, -80.86],
+                {"bubblingMouseEvents": true, "color": "#868e96", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#868e96", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9, "stroke": true, "weight": 1}
+            ).addTo(feature_group_600aa6318abe18846ff0281aa013cabe);
+        
+    
+        var popup_951551051f74ea68064fd2f33fadedb0 = L.popup({
+  "maxWidth": 380,
+});
+
+        
+            
+                var html_9e27df0202ad5aae53589f4afe567e09 = $(`<div id="html_9e27df0202ad5aae53589f4afe567e09" style="width: 100.0%; height: 100.0%;"><b>Stargate Lordstown — SoftBank / OpenAI</b><br><small>Lordstown, US</small><hr><b>Energy:</b> grid<br><b style='color:#c92a2a'>Opposition:</b> public_hearing_objection;zoning_dispute<br><hr><small>[zoning_dispute] “In November 2025, Lordstown banned all data center proposals.” <a href='https://www.datacenterdynamics.com/en/news/openai-in-talks-to-lease-10gw-data-center-from-sb-energy-in-ohio/' target='_blank'>www.datacenterdynamics.com</a><br><br>[public_hearing_objection] “About 100 residents attended Lordstown&#x27;s November 2025 council meeting, most of whom opposed new data center development.” <a href='https://www.enr.com/articles/64025-ohio-high-court-keeps-proposed-36b-data-center-on-ice' target='_blank'>www.enr.com</a><br><br>[permit_challenge] “Bristolville sought a writ of mandamus from the Supreme Court to compel the village to follow its site plan review process and act upon it under the village&#x27;s pre‑moratorium ordinances.” <a href='https://www.tribtoday.com/news/local-news/2026/10/high-court-supports-lordstown-leaders-on-data-center/' target='_blank'>www.tribtoday.com</a><br><br>[grid] “Project representatives also said they had been communicating with FirstEnergy about electrical requirements.” <a href='https://www.enr.com/articles/64025-ohio-high-court-keeps-proposed-36b-data-center-on-ice' target='_blank'>www.enr.com</a><br><br></small></div>`)[0];
+                popup_951551051f74ea68064fd2f33fadedb0.setContent(html_9e27df0202ad5aae53589f4afe567e09);
+            
+        
+
+        circle_marker_a526be11c5ba89394a3b75c9d380d9b1.bindPopup(popup_951551051f74ea68064fd2f33fadedb0)
+        ;
+
+        
+    
+    
+            circle_marker_a526be11c5ba89394a3b75c9d380d9b1.bindTooltip(
+                `<div>
+                     Stargate Lordstown · grid
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_565faeb8fee126b1d221c036d60a6173 = L.circleMarker(
+                [46.98, -96.88],
+                {"bubblingMouseEvents": true, "color": "#868e96", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#868e96", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1}
+            ).addTo(feature_group_600aa6318abe18846ff0281aa013cabe);
+        
+    
+        var popup_84347100065a3d5874385a070b2a9fc5 = L.popup({
+  "maxWidth": 380,
+});
+
+        
+            
+                var html_6a48b1ec0b7b38622f1fb61563860ea3 = $(`<div id="html_6a48b1ec0b7b38622f1fb61563860ea3" style="width: 100.0%; height: 100.0%;"><b>Polaris Forge 2 — Applied Digital</b><br><small>Harwood, US</small><hr><b>Energy:</b> grid<br><b>Stated capacity:</b> 280 MW<br><b style='color:#c92a2a'>Opposition:</b> public_hearing_objection<br><hr><small>[grid] “Cass County Electric Cooperative President and CEO Paul Matthys said Oct. 14 that the Harwood data center will use as much power as all of the co‑op&#x27;s other customers combined, and that Applied Digital is paying for a ne” <a href='https://www.techtimes.com/articles/331469/20261125/applied-digital-polaris-forge-2-data-center-hall-ready-service-north-dakota-25-mw-short-goal.htm' target='_blank'>www.techtimes.com</a><br><br>[public_hearing_objection] “On Nov. 3, voters in Harwood, a town of fewer than 1,000 people about 10 miles from Fargo, rejected a charter amendment that would have required independent review of technical information, more public disclosure, at lea” <a href='https://www.techtimes.com/articles/331469/20261125/applied-digital-polaris-forge-2-data-center-hall-ready-service-north-dakota-25-mw-short-goal.htm' target='_blank'>www.techtimes.com</a><br><br></small></div>`)[0];
+                popup_84347100065a3d5874385a070b2a9fc5.setContent(html_6a48b1ec0b7b38622f1fb61563860ea3);
+            
+        
+
+        circle_marker_565faeb8fee126b1d221c036d60a6173.bindPopup(popup_84347100065a3d5874385a070b2a9fc5)
+        ;
+
+        
+    
+    
+            circle_marker_565faeb8fee126b1d221c036d60a6173.bindTooltip(
+                `<div>
+                     Polaris Forge 2 · grid
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_78d163a67370e882ec8b4e1b18930ce2 = L.circleMarker(
+                [33.45, -84.48],
+                {"bubblingMouseEvents": true, "color": "#ced4da", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#ced4da", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 8, "stroke": true, "weight": 1}
+            ).addTo(feature_group_600aa6318abe18846ff0281aa013cabe);
+        
+    
+        var popup_6ad542cd89dd9e59b0c0a56eeb1ba068 = L.popup({
+  "maxWidth": 380,
+});
+
+        
+            
+                var html_ab8b3e9ab667a94571d5a4a62126c3f9 = $(`<div id="html_ab8b3e9ab667a94571d5a4a62126c3f9" style="width: 100.0%; height: 100.0%;"><b>QTS Fayetteville / Fairwater Atlanta — QTS / Microsoft</b><br><small>Fayetteville, US</small><hr><b>Energy:</b> no grounded evidence yet<br><b style='color:#c92a2a'>Opposition:</b> protest<br><hr><small>[protest] “We know that the demand for these data centers is from AI, which we can agree doesn&#x27;t do us any good,&quot; James Wooldridge, director of Climate Defiance, said on East 10th Avenue Friday as cement trucks and semi trucks roll” <a href='https://www.denverpost.com/2026/11/20/aurora-data-center-qts-protest/' target='_blank'>www.denverpost.com</a><br><br></small></div>`)[0];
+                popup_6ad542cd89dd9e59b0c0a56eeb1ba068.setContent(html_ab8b3e9ab667a94571d5a4a62126c3f9);
+            
+        
+
+        circle_marker_78d163a67370e882ec8b4e1b18930ce2.bindPopup(popup_6ad542cd89dd9e59b0c0a56eeb1ba068)
+        ;
+
+        
+    
+    
+            circle_marker_78d163a67370e882ec8b4e1b18930ce2.bindTooltip(
+                `<div>
+                     QTS Fayetteville / Fairwater Atlanta · —
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_6755dc378cf32dba75682a30c7f80ea6 = L.circleMarker(
+                [45.6, -121.18],
+                {"bubblingMouseEvents": true, "color": "#c2255c", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#c2255c", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 13, "stroke": true, "weight": 1}
+            ).addTo(feature_group_600aa6318abe18846ff0281aa013cabe);
+        
+    
+        var popup_d42cf60295076b2311705f0955fa9af2 = L.popup({
+  "maxWidth": 380,
+});
+
+        
+            
+                var html_e9a85b316822de918a97015e2b3da751 = $(`<div id="html_e9a85b316822de918a97015e2b3da751" style="width: 100.0%; height: 100.0%;"><b>The Dalles campus — Google</b><br><small>The Dalles, US</small><hr><b>Energy:</b> geothermal;grid<br><b>Stated capacity:</b> 50 MW<br><hr><small>[geothermal] “Quaise Energy and Google have shaken hands over a world-first agreement for the tech company to purchase 50 MW of continuous power for its data center from Quaise&#x27;s Project Obsidian super-hot rock geothermal power plant ” <a href='https://newatlas.com/energy/google-quaise-rock-vaporizing-geothermal-tech-data-center-power/' target='_blank'>newatlas.com</a><br><br>[geothermal] “On November 17, 2026, Houston-based geothermal developer Quaise Energy announced a power purchase agreement with Google for 50 megawatts from its Project Obsidian in central Oregon.” <a href='https://www.kucoin.com/news/flash/google-signs-first-superhot-geothermal-power-deal-with-quaise-energy' target='_blank'>www.kucoin.com</a><br><br>[geothermal] “The electricity is meant to serve Google’s existing data centers in The Dalles, Oregon.” <a href='https://www.kucoin.com/news/flash/google-signs-first-superhot-geothermal-power-deal-with-quaise-energy' target='_blank'>www.kucoin.com</a><br><br>[geothermal] “Google has agreed to buy 50 megawatts of electricity from Quaise Energy’s Project Obsidian, the two companies told OPB Tuesday.” <a href='https://www.opb.org/article/2026/11/17/google-oregon-bend-la-pine-superhot-rocks-technology-energy-power/' target='_blank'>www.opb.org</a><br><br></small></div>`)[0];
+                popup_d42cf60295076b2311705f0955fa9af2.setContent(html_e9a85b316822de918a97015e2b3da751);
+            
+        
+
+        circle_marker_6755dc378cf32dba75682a30c7f80ea6.bindPopup(popup_d42cf60295076b2311705f0955fa9af2)
+        ;
+
+        
+    
+    
+            circle_marker_6755dc378cf32dba75682a30c7f80ea6.bindTooltip(
+                `<div>
+                     The Dalles campus · geothermal
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_5ff415574066f53677a3f2f591d03dda = L.circleMarker(
+                [39.95, -4.97],
+                {"bubblingMouseEvents": true, "color": "#fab005", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#fab005", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 9, "stroke": true, "weight": 1}
+            ).addTo(feature_group_600aa6318abe18846ff0281aa013cabe);
+        
+    
+        var popup_6de9bd5164b83281e9ce7c1e12540839 = L.popup({
+  "maxWidth": 380,
+});
+
+        
+            
+                var html_98151f7551242a1c6269a416d7026ab7 = $(`<div id="html_98151f7551242a1c6269a416d7026ab7" style="width: 100.0%; height: 100.0%;"><b>Talavera data center campus — Meta</b><br><small>Talavera de la Reina, ES</small><hr><b>Energy:</b> solar<br><b style='color:#c92a2a'>Opposition:</b> public_hearing_objection<br><hr><small>[solar] “una planta fotovoltaica de nueva construcción, que suministrará energía al centro de datos” <a href='https://www.abc.es/espana/castilla-la-mancha/toledo/talavera/meta-encara-recta-final-tramitacion-urbanistica-centro-20260730115246-nt.html' target='_blank'>www.abc.es</a><br><br>[solar] “La actuación incorpora además las infraestructuras energéticas y de telecomunicaciones necesarias para el funcionamiento del complejo, entre ellas una planta fotovoltaica de nueva construcción para suministrar energía al” <a href='https://www.abc.es/espana/castilla-la-mancha/toledo/talavera/meta-culmina-tramites-urbanisticos-talavera-encara-proyectos-20260821104411-nt.html' target='_blank'>www.abc.es</a><br><br>[public_hearing_objection] “Les pide unas exigencias a este y a otros proyectos. Por ejemplo, que el consumo energético que deben tener tiene que ser un 80% de energía renovable” <a href='https://www.larazon.es/castilla-la-mancha/junta-advierte-que-ley-centros-datos-sanchez-pone-peligro-proyecto-meta-talavera-reina_202609166aaa8bd87486a40f2c9ec3e4.html' target='_blank'>www.larazon.es</a><br><br></small></div>`)[0];
+                popup_6de9bd5164b83281e9ce7c1e12540839.setContent(html_98151f7551242a1c6269a416d7026ab7);
+            
+        
+
+        circle_marker_5ff415574066f53677a3f2f591d03dda.bindPopup(popup_6de9bd5164b83281e9ce7c1e12540839)
+        ;
+
+        
+    
+    
+            circle_marker_5ff415574066f53677a3f2f591d03dda.bindTooltip(
+                `<div>
+                     Talavera data center campus · solar
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_020ca7cecd19adaa46485e45b1026f0c = L.circleMarker(
+                [-3.55, -38.85],
+                {"bubblingMouseEvents": true, "color": "#20c997", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#20c997", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 14, "stroke": true, "weight": 1}
+            ).addTo(feature_group_600aa6318abe18846ff0281aa013cabe);
+        
+    
+        var popup_b422ecca42569300c577f2e09b09b73e = L.popup({
+  "maxWidth": 380,
+});
+
+        
+            
+                var html_30c185e0d8584481f7bb37a131b2f4c9 = $(`<div id="html_30c185e0d8584481f7bb37a131b2f4c9" style="width: 100.0%; height: 100.0%;"><b>Data Center Pecém — Omnia / Casa dos Ventos / TikTok</b><br><small>Caucaia, BR</small><hr><b>Energy:</b> diesel;grid;wind<br><b>Stated capacity:</b> 828 MW<br><b style='color:#c92a2a'>Opposition:</b> lawsuit;protest;public_hearing_objection<br><hr><small>[lawsuit] “O Ministério Público Federal (MPF) e a Defensoria Pública da União (DPU) ajuizaram uma ação civil pública para suspender a operação do data center que atenderá o TikTok no Complexo Industrial e Portuário do Pecém, em Cau” <a href='https://epocanegocios.globo.com/tecnologia/noticia/2026/09/mpf-e-dpu-pedem-suspensao-de-data-center-ligado-ao-tiktok-no-ceara-apos-alta-na-previsao-do-consumo-de-agua-e-energia.ghtml' target='_blank'>epocanegocios.globo.com</a><br><br>[wind] “A maior parte virá do complexo eólico Ibiapaba, no Ceará, com uma parcela menor de um parque no Piauí, segundo as empresas.” <a href='https://exame.com/inteligencia-artificial/bytedance-dona-do-tiktok-estuda-ampliar-operacao-de-data-centers-no-brasil/' target='_blank'>exame.com</a><br><br>[diesel] “também há divergências entre a promessa de operação com energia 100% renovável e a previsão de uso de 120 geradores a diesel como sistema de redundância.” <a href='https://epocanegocios.globo.com/tecnologia/noticia/2026/09/mpf-e-dpu-pedem-suspensao-de-data-center-ligado-ao-tiktok-no-ceara-apos-alta-na-previsao-do-consumo-de-agua-e-energia.ghtml' target='_blank'>epocanegocios.globo.com</a><br><br>[grid] “A Casa dos Ventos pediu à Agência Nacional de Energia Elétrica (Aneel) que estenda ao seu projeto de data center no Pecém, Ceará, a regra de transição que garante prioridade na contratação de capacidade na rede de transm” <a href='https://megawhat.uol.com.br/noticias/casa-dos-ventos-pede-prioridade-para-antecipar-carga-de-data-center-do-tik-tok/' target='_blank'>megawhat.uol.com.br</a><br><br></small></div>`)[0];
+                popup_b422ecca42569300c577f2e09b09b73e.setContent(html_30c185e0d8584481f7bb37a131b2f4c9);
+            
+        
+
+        circle_marker_020ca7cecd19adaa46485e45b1026f0c.bindPopup(popup_b422ecca42569300c577f2e09b09b73e)
+        ;
+
+        
+    
+    
+            circle_marker_020ca7cecd19adaa46485e45b1026f0c.bindTooltip(
+                `<div>
+                     Data Center Pecém · wind
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            var circle_marker_020e847ed00f30a6b5c4372763a28cfb = L.circleMarker(
+                [-30.08, -51.38],
+                {"bubblingMouseEvents": true, "color": "#868e96", "dashArray": null, "dashOffset": null, "fill": true, "fillColor": "#868e96", "fillOpacity": 0.85, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 10, "stroke": true, "weight": 1}
+            ).addTo(feature_group_600aa6318abe18846ff0281aa013cabe);
+        
+    
+        var popup_63c49cddaa8aea43f5927b53453c2115 = L.popup({
+  "maxWidth": 380,
+});
+
+        
+            
+                var html_5dabac186e67f0edefb2ff740f599ed4 = $(`<div id="html_5dabac186e67f0edefb2ff740f599ed4" style="width: 100.0%; height: 100.0%;"><b>Scala AI City — Scala Data Centers</b><br><small>Eldorado do Sul, BR</small><hr><b>Energy:</b> grid;hydro;other;wind<br><b>Stated capacity:</b> 5,000 MW<br><b style='color:#c92a2a'>Opposition:</b> public_hearing_objection<br><hr><small>[grid] “O Ministério de Minas de Energia publicou, no Diário Oficial da União, a resolução que garante a conexão de 5 gigawatts (GW) de energia para cidade de data centers em Eldorado do Sul.” <a href='https://www.correiodopovo.com.br/not%C3%ADcias/economia/minist%C3%A9rio-de-minas-e-energia-autoriza-reserva-energ%C3%A9tica-para-cidade-de-data-centers-em-eldorado-do-sul-1.1608561' target='_blank'>www.correiodopovo.com.br</a><br><br>[grid] “O acesso será realizado pelo seccionamento do circuito 1 da linha de transmissão de 525 quilovolts (kV) Guaíba 3–Nova Santa Rita, de propriedade da Axia Energia, antiga CGT Eletrosul.” <a href='https://telesintese.com.br/aneel-autoriza-conexao-da-scala-ai-city-a-rede-eletrica-no-rs/' target='_blank'>telesintese.com.br</a><br><br>[grid] “O Ministério de Minas e Energia autorizou a conexão de 5 GW do complexo à rede elétrica.” <a href='https://www.datacenterdynamics.com/br/not%C3%ADcias/scala-avan%C3%A7a-na-expans%C3%A3o-do-campus-tambor%C3%A9-e-projeta-at%C3%A9-17-data-centers-verticais-em-barueri/' target='_blank'>www.datacenterdynamics.com</a><br><br>[grid] “O parecer de acesso do Operador Nacional do Sistema Elétrico (ONS) prevê conexão em janeiro de 2028, com demanda elétrica de 120 megawatts (MW).” <a href='https://telesintese.com.br/aneel-autoriza-conexao-da-scala-ai-city-a-rede-eletrica-no-rs/' target='_blank'>telesintese.com.br</a><br><br></small></div>`)[0];
+                popup_63c49cddaa8aea43f5927b53453c2115.setContent(html_5dabac186e67f0edefb2ff740f599ed4);
+            
+        
+
+        circle_marker_020e847ed00f30a6b5c4372763a28cfb.bindPopup(popup_63c49cddaa8aea43f5927b53453c2115)
+        ;
+
+        
+    
+    
+            circle_marker_020e847ed00f30a6b5c4372763a28cfb.bindTooltip(
+                `<div>
+                     Scala AI City · grid
+                 </div>`,
+                {
+  "sticky": true,
+}
+            );
+        
+    
+            feature_group_600aa6318abe18846ff0281aa013cabe.addTo(map_0ebd7b5bd1d53d0ffebe65dea8a2fcde);
+        
+    
+            var feature_group_784abfc262bdbd9ce331dd9990bc4d86 = L.featureGroup(
+                {
+}
+            );
+        
+    
+            var circle_marker_c258b68ad034ff4f316d5b06f17f4b37 = L.circleMarker(
+                [41.16, -80.86],
+                {"bubblingMouseEvents": true, "color": "#c92a2a", "dashArray": "4", "dashOffset": null, "fill": false, "fillColor": "#c92a2a", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 16, "stroke": true, "weight": 2.5}
+            ).addTo(feature_group_784abfc262bdbd9ce331dd9990bc4d86);
+        
+    
+            var circle_marker_8dee6c223724f58f4a122945a4c70223 = L.circleMarker(
+                [46.98, -96.88],
+                {"bubblingMouseEvents": true, "color": "#c92a2a", "dashArray": "4", "dashOffset": null, "fill": false, "fillColor": "#c92a2a", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 16, "stroke": true, "weight": 2.5}
+            ).addTo(feature_group_784abfc262bdbd9ce331dd9990bc4d86);
+        
+    
+            var circle_marker_fc4d3cb839c40e3da6caae66a790e9d2 = L.circleMarker(
+                [33.45, -84.48],
+                {"bubblingMouseEvents": true, "color": "#c92a2a", "dashArray": "4", "dashOffset": null, "fill": false, "fillColor": "#c92a2a", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 16, "stroke": true, "weight": 2.5}
+            ).addTo(feature_group_784abfc262bdbd9ce331dd9990bc4d86);
+        
+    
+            var circle_marker_b40db9a37db39691cedd1afe73cf87c6 = L.circleMarker(
+                [39.95, -4.97],
+                {"bubblingMouseEvents": true, "color": "#c92a2a", "dashArray": "4", "dashOffset": null, "fill": false, "fillColor": "#c92a2a", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 16, "stroke": true, "weight": 2.5}
+            ).addTo(feature_group_784abfc262bdbd9ce331dd9990bc4d86);
+        
+    
+            var circle_marker_e036c1ef06a4821b2e498489d0e3fd4c = L.circleMarker(
+                [-3.55, -38.85],
+                {"bubblingMouseEvents": true, "color": "#c92a2a", "dashArray": "4", "dashOffset": null, "fill": false, "fillColor": "#c92a2a", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 16, "stroke": true, "weight": 2.5}
+            ).addTo(feature_group_784abfc262bdbd9ce331dd9990bc4d86);
+        
+    
+            var circle_marker_4dce2eb80d1bd7c34661d85fc7e0c835 = L.circleMarker(
+                [-30.08, -51.38],
+                {"bubblingMouseEvents": true, "color": "#c92a2a", "dashArray": "4", "dashOffset": null, "fill": false, "fillColor": "#c92a2a", "fillOpacity": 0.2, "fillRule": "evenodd", "lineCap": "round", "lineJoin": "round", "opacity": 1.0, "radius": 16, "stroke": true, "weight": 2.5}
+            ).addTo(feature_group_784abfc262bdbd9ce331dd9990bc4d86);
+        
+    
+            feature_group_784abfc262bdbd9ce331dd9990bc4d86.addTo(map_0ebd7b5bd1d53d0ffebe65dea8a2fcde);
+        
+    
+            var layer_control_9dc988e5b549684dc8ab847f96499933_layers = {
+                base_layers : {
+                },
+                overlays :  {
+                    "All sites" : feature_group_600aa6318abe18846ff0281aa013cabe,
+                    "Opposition documented" : feature_group_784abfc262bdbd9ce331dd9990bc4d86,
+                },
+            };
+            let layer_control_9dc988e5b549684dc8ab847f96499933 = L.control.layers(
+                layer_control_9dc988e5b549684dc8ab847f96499933_layers.base_layers,
+                layer_control_9dc988e5b549684dc8ab847f96499933_layers.overlays,
+                {
+  "position": "topright",
+  "collapsed": false,
+  "autoZIndex": true,
+}
+            ).addTo(map_0ebd7b5bd1d53d0ffebe65dea8a2fcde);
+
+        
+    
+            map_0ebd7b5bd1d53d0ffebe65dea8a2fcde.fitBounds(
+                [[-34.08, -127.18], [50.98, 1.0300000000000002]],
+                {}
+            );
+        
+</script>
+</html>

@@ -1,0 +1,178 @@
+{
+  "n_sites": 9,
+  "threshold": 0.5,
+  "energy_micro": {
+    "precision": 0.333,
+    "recall": 0.444,
+    "f1": 0.381,
+    "tp": 4,
+    "fp": 8,
+    "fn": 5
+  },
+  "energy_per_label": {
+    "battery": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 0,
+      "fn": 1
+    },
+    "diesel": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0
+    },
+    "geothermal": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0
+    },
+    "grid": {
+      "precision": 0.6,
+      "recall": 0.5,
+      "f1": 0.545,
+      "tp": 3,
+      "fp": 2,
+      "fn": 3
+    },
+    "hydro": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0
+    },
+    "other": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 0
+    },
+    "solar": {
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0,
+      "tp": 0,
+      "fp": 1,
+      "fn": 1
+    },
+    "wind": {
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.667,
+      "tp": 1,
+      "fp": 1,
+      "fn": 0
+    }
+  },
+  "opposition": {
+    "precision": 0.833,
+    "recall": 1.0,
+    "f1": 0.909,
+    "tp": 5,
+    "fp": 1,
+    "fn": 0
+  },
+  "ece_energy": 0.644,
+  "threshold_sweep": [
+    {
+      "threshold": 0.1,
+      "precision": 0.333,
+      "recall": 0.444,
+      "f1": 0.381,
+      "tp": 4,
+      "fp": 8,
+      "fn": 5
+    },
+    {
+      "threshold": 0.2,
+      "precision": 0.333,
+      "recall": 0.444,
+      "f1": 0.381,
+      "tp": 4,
+      "fp": 8,
+      "fn": 5
+    },
+    {
+      "threshold": 0.3,
+      "precision": 0.333,
+      "recall": 0.444,
+      "f1": 0.381,
+      "tp": 4,
+      "fp": 8,
+      "fn": 5
+    },
+    {
+      "threshold": 0.4,
+      "precision": 0.333,
+      "recall": 0.444,
+      "f1": 0.381,
+      "tp": 4,
+      "fp": 8,
+      "fn": 5
+    },
+    {
+      "threshold": 0.5,
+      "precision": 0.333,
+      "recall": 0.444,
+      "f1": 0.381,
+      "tp": 4,
+      "fp": 8,
+      "fn": 5
+    },
+    {
+      "threshold": 0.6,
+      "precision": 0.333,
+      "recall": 0.444,
+      "f1": 0.381,
+      "tp": 4,
+      "fp": 8,
+      "fn": 5
+    },
+    {
+      "threshold": 0.7,
+      "precision": 0.333,
+      "recall": 0.444,
+      "f1": 0.381,
+      "tp": 4,
+      "fp": 8,
+      "fn": 5
+    },
+    {
+      "threshold": 0.8,
+      "precision": 0.333,
+      "recall": 0.444,
+      "f1": 0.381,
+      "tp": 4,
+      "fp": 8,
+      "fn": 5
+    },
+    {
+      "threshold": 0.9,
+      "precision": 0.333,
+      "recall": 0.444,
+      "f1": 0.381,
+      "tp": 4,
+      "fp": 8,
+      "fn": 5
+    }
+  ],
+  "grounding": {
+    "n_claims": 50,
+    "grounded_rate": 0.98,
+    "grounded_rate_by_kind": {
+      "energy": 1.0,
+      "opposition": 0.929
+    }
+  }
+}
