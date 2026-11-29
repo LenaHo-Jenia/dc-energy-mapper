@@ -50,6 +50,28 @@ The v1 error analysis pointed to four causes. Each one got a targeted fix:
 - **Not fully deterministic.** Replies vary slightly between runs and models even at temperature 0.
 - **Remaining errors.** Grid is still the weakest label (it produces 5 false positives and 5 false negatives), and four sites have only one or two readable outlets. Utility filings and interconnection queues would help with both. Confidences are still overconfident (ECE 0.40), so evidence should be scored by source type rather than by the model's self-reported confidence.
 
+## Held-out results
+
+To get an honest estimate, 12 **new** sites ([`data/sites_holdout.csv`](data/sites_holdout.csv)) were labelled and committed ([`data/labels_holdout.csv`](data/labels_holdout.csv), commit `8a8265d`) **before** the pipeline was run on them. The code was not changed afterwards. The set covers 8 US sites plus Chile, Spain, Uruguay and a second Texas cluster.
+
+| | Dev set (15 sites, v2) | **Held-out (12 sites)** |
+|---|---|---|
+| Quotes verified in source text | 100% | **98.1%** |
+| Energy sources (P / R / F1) | 0.56 / 0.65 / 0.60 | **0.69 / 0.50 / 0.58** |
+| Opposition detection (P / R / F1) | 1.00 / 0.79 / 0.88 | **0.80 / 0.40 / 0.53** |
+| Calibration error (ECE, energy) | 0.40 | 0.27 |
+| Sites with any grounded evidence | 11 / 15 | 7 / 12 |
+
+**Reading the gap**
+
+- **Energy extraction generalises; recall does not.** Energy F1 barely moves (0.60 → 0.58), and precision is higher on new sites. The fixes from v1 to v2 were not overfitted to the dev set.
+- **Opposition recall drops sharply (0.79 → 0.40) because of coverage, not the extractor.** Of the 6 missed cases, 3 are outside the US (Cerrillos, Aragon, Uruguay), where the reporting is mostly in Spanish and the English-only queries found nothing usable. Opposition precision stays high (0.80).
+- **The facility filter is too strict for dedicated power plants.** Plants with their own names ("Socrates North/South" for Meta Prometheus, "McCloud" for Meta El Paso, "ABI-1" for Vantage Frontier) are treated as other facilities, so 14 of 54 claims were dropped. As a diagnostic only, not a score: without the filter, energy F1 would be 0.61 (P 0.62 / R 0.59). The filter traded recall for precision. The fix is to link power plants named in the same article as the site, and it must be measured on a fresh set.
+- **A gold label may be outdated.** For Project Jupiter, the pipeline found a report that the natural-gas plan was blocked and that fuel cells are planned instead. The gold label (`gas;battery`) was left unchanged, because editing labels after seeing predictions would invalidate the held-out score. It is listed here for re-checking.
+- **43 of 90 pages were unreadable** (paywalls and bot blocking), the same rate as on the dev set.
+
+**Next steps, in order of expected gain:** Spanish and Portuguese queries for non-US sites; linking named power plants back to their site; and utility filings and interconnection queues as structured sources for grid supply.
+
 ## Pipeline
 
 ```mermaid
