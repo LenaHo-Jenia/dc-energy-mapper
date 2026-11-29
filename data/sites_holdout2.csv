@@ -1,0 +1,10 @@
+site_id,name,operator,city,region,country,lat,lon,search_terms
+aws-madison,AWS Madison County campus,Amazon Web Services,Canton,Mississippi,US,32.61,-90.04,"Amazon data center Madison County Mississippi"
+stargate-milam,Stargate Milam,SB Energy / OpenAI,Burlington,Texas,US,30.97,-96.95,"Stargate Milam County SB Energy"
+stargate-lordstown,Stargate Lordstown,SoftBank / OpenAI,Lordstown,Ohio,US,41.16,-80.86,"Lordstown data center SoftBank"
+polaris-forge-2,Polaris Forge 2,Applied Digital,Harwood,North Dakota,US,46.98,-96.88,"Applied Digital Harwood data center"
+qts-fayetteville,QTS Fayetteville / Fairwater Atlanta,QTS / Microsoft,Fayetteville,Georgia,US,33.45,-84.48,"QTS Fayetteville data center"
+google-the-dalles,The Dalles campus,Google,The Dalles,Oregon,US,45.60,-121.18,"Google The Dalles data center"
+meta-talavera,Talavera data center campus,Meta,Talavera de la Reina,Castilla-La Mancha,ES,39.95,-4.97,"Meta Talavera de la Reina centro de datos"
+tiktok-pecem,Data Center Pecém,Omnia / Casa dos Ventos / TikTok,Caucaia,Ceará,BR,-3.55,-38.85,"TikTok data center Pecém Ceará"
+scala-eldorado,Scala AI City,Scala Data Centers,Eldorado do Sul,Rio Grande do Sul,BR,-30.08,-51.38,"Scala AI City Eldorado do Sul"
