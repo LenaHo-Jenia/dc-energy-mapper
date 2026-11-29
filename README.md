@@ -9,6 +9,8 @@
 
 Every data point is tied to a **verbatim quote that is checked against the source text**. If the model paraphrases or invents a sentence, the claim is flagged and kept out of the results.
 
+📄 **[Research note: early findings from 27 sites](docs/findings.md)**: gas leads, nuclear splits into near-term and long-dated bets, and opposition runs through courts and permits.
+
 ![tests](https://github.com/LenaHo-Jenia/dc-energy-mapper/actions/workflows/tests.yml/badge.svg)
 
 ---
