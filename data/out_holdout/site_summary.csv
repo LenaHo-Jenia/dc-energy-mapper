@@ -1,0 +1,13 @@
+site_id,name,operator,city,region,country,lat,lon,energy_sources,primary_source,stated_capacity_mw,has_fossil,has_clean_firm,has_onsite_battery,p_opposition,opposition,opposition_types,n_documents,n_outlets,p_grid,p_fuel_cell,p_battery,p_gas,p_other,p_nuclear,p_solar,p_wind,p_smr,p_hydro,p_geothermal,p_coal,p_diesel
+meta-prometheus,Prometheus,Meta,New Albany,Ohio,US,40.08,-82.78,,,,False,False,False,0.0,False,,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+aws-rainier,Project Rainier,Amazon Web Services,New Carlisle,Indiana,US,41.69,-86.47,grid,grid,,False,False,False,0.9,True,zoning_dispute,2,2,0.98,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+project-jupiter,Project Jupiter,STACK / Oracle / OpenAI,Santa Teresa,New Mexico,US,31.86,-106.67,fuel_cell,fuel_cell,,False,False,False,0.9,True,permit_challenge;public_hearing_objection,2,2,0.0,0.9,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+stargate-saline,Stargate Saline Township,Related Digital / Oracle / OpenAI,Saline Township,Michigan,US,42.15,-83.82,battery;grid,battery,1400.0,False,False,True,0.9975,True,lawsuit;petition;protest,4,4,0.997,0.0,0.96,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+project-blue,Project Blue,Beale Infrastructure,Tucson,Arizona,US,32.05,-110.78,,,,False,False,False,0.9,True,permit_challenge,1,1,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+homer-city,Homer City Energy Campus,Homer City Redevelopment,Homer City,Pennsylvania,US,40.53,-79.16,gas;grid;other,gas,8900.0,True,False,False,0.0,False,,4,4,0.9,0.0,0.0,0.9995,0.9,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+meta-el-paso,El Paso data center,Meta,El Paso,Texas,US,31.93,-106.42,fuel_cell;gas;grid,fuel_cell,2816.0,True,False,False,0.9,True,public_hearing_objection,3,3,0.9,0.95,0.0,0.95,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+fermi-amarillo,HyperGrid / Project Matador,Fermi America,Amarillo,Texas,US,35.33,-101.62,battery;gas;grid;nuclear;solar;wind,gas,780.0,True,True,True,0.0,False,,4,4,0.95,0.0,0.9985,1.0,0.0,1.0,0.9999,0.96,0.0,0.0,0.0,0.0,0.0
+vantage-frontier,Frontier,Vantage Data Centers,Albany,Texas,US,32.72,-99.3,,,,False,False,False,0.0,False,,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+google-cerrillos,Cerrillos data center,Google,Cerrillos,Santiago,CL,-33.5,-70.72,,,,False,False,False,0.0,False,,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+aws-aragon,AWS Aragon region,Amazon Web Services,Villanueva de Gallego,Aragon,ES,41.77,-0.83,,,,False,False,False,0.0,False,,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+google-uruguay,Teros data center,Google,Canelones,Canelones,UY,-34.75,-55.95,,,,False,False,False,0.0,False,,0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
