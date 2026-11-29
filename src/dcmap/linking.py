@@ -3,7 +3,8 @@
 The model names the facility each quote is about. A claim is kept if that name
 shares a distinctive token with the site's name, operator, place or search
 terms (e.g. "xAI's Southaven turbines" matches operator "xAI"), or if the
-model left the field empty. Regional clusters (operator "Multiple") accept any
+model left the field empty, or if the model marks the facility as infrastructure
+serving the site (e.g. "Socrates North power plant" for Meta's Prometheus). Regional clusters (operator "Multiple") accept any
 facility, since the unit of analysis is the area. Generic words are ignored so that "data center"
 alone never counts as a match.
 """
@@ -24,7 +25,9 @@ def _tokens(text: str) -> set[str]:
     return {t for t in re.findall(r"[a-z0-9]+", str(text).lower()) if len(t) >= 3 and t not in GENERIC}
 
 
-def matches_site(facility: str | None, site: dict) -> bool:
+def matches_site(facility: str | None, site: dict, serves_site: bool | None = None) -> bool:
+    if serves_site:
+        return True  # a named power plant / substation built for this site
     if str(site.get("operator", "")).strip().lower() == "multiple":
         return True  # regional clusters: any facility in the area counts
     facility = (facility or "").strip()

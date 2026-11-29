@@ -20,6 +20,30 @@ from .config import settings
 GDELT_URL = "https://api.gdeltproject.org/api/v2/doc/doc"
 BING_RSS = "https://www.bing.com/news/search?q={q}&format=rss&count=30"
 
+# Local-language queries for sites outside the English-speaking press.
+# language code -> (language name, query templates)
+LOCAL_QUERIES = {
+    "es": ("Spanish", ["{t} energía", "{t} electricidad", "{t} oposición vecinos"]),
+    "pt": ("Portuguese", ["{t} energia", "{t} eletricidade", "{t} protesto"]),
+}
+COUNTRY_LANG = {"ES": ("es", "es-ES"), "MX": ("es", "es-MX"), "CL": ("es", "es-CL"), "AR": ("es", "es-AR"),
+                "UY": ("es", "es-XL"), "CO": ("es", "es-XL"), "PE": ("es", "es-XL"),
+                "BR": ("pt", "pt-BR"), "PT": ("pt", "pt-PT")}
+ENGLISH_TEMPLATES = ["{t} power", "{t} utility electricity", "{t} opposition"]
+
+
+def queries_for(site) -> list[tuple[str, str | None, str]]:
+    """(query, bing market, language) tuples: local language first, then English."""
+    t = site["search_terms"]
+    out = []
+    lang_mkt = COUNTRY_LANG.get(str(site.get("country", "")).upper())
+    if lang_mkt:
+        lang, mkt = lang_mkt
+        language, templates = LOCAL_QUERIES[lang]
+        out += [(tpl.format(t=t), mkt, language) for tpl in templates]
+    out += [(tpl.format(t=t), None, "English") for tpl in ENGLISH_TEMPLATES]
+    return out
+
 # Terms that make an article worth fetching for either research question.
 ENERGY_TERMS = [
     "natural gas", "gas turbine", "power plant", "nuclear", "reactor", "battery",
@@ -68,7 +92,7 @@ def _unwrap_bing(link: str) -> str:
     return qs.get("url", [link])[0]
 
 
-def parse_bing_rss(xml_text: str) -> list[dict]:
+def parse_bing_rss(xml_text: str, language: str = "English") -> list[dict]:
     out = []
     root = ET.fromstring(xml_text)
     for item in root.iter("item"):
@@ -79,17 +103,20 @@ def parse_bing_rss(xml_text: str) -> list[dict]:
         except (TypeError, ValueError):
             pass
         out.append({"url": url, "title": item.findtext("title", ""), "seendate": date,
-                    "domain": urlparse(url).netloc, "language": "English"})
+                    "domain": urlparse(url).netloc, "language": language})
     return out
 
 
-def bing_news_search(query: str, session: requests.Session | None = None) -> list[dict]:
+def bing_news_search(query: str, session: requests.Session | None = None,
+                     market: str | None = None, language: str = "English") -> list[dict]:
     s = session or requests.Session()
-    r = s.get(BING_RSS.format(q=quote_plus(query)), timeout=30,
-              headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"})
+    url = BING_RSS.format(q=quote_plus(query))
+    if market:
+        url += f"&mkt={market}&setlang={market.split('-')[0]}"
+    r = s.get(url, timeout=30, headers={"User-Agent": "Mozilla/5.0 (X11; Linux x86_64)"})
     r.raise_for_status()
     try:
-        return parse_bing_rss(r.text)
+        return parse_bing_rss(r.text, language)
     except ET.ParseError:
         return []
 
@@ -123,17 +150,16 @@ def discover(sites: pd.DataFrame, extra_urls: pd.DataFrame | None = None,
                     print(f"[discover] {site['site_id']}: gdelt {type(e).__name__}", flush=True)
             if not arts:
                 source = "bing"
-                for q in (f"{site['search_terms']} power", f"{site['search_terms']} utility electricity",
-                          f"{site['search_terms']} opposition"):
+                for q, mkt, language in queries_for(site):
                     try:
-                        arts += bing_news_search(q, session=s)
+                        arts += bing_news_search(q, session=s, market=mkt, language=language)
                     except requests.RequestException as e:
                         print(f"[discover] {site['site_id']}: bing {type(e).__name__}", flush=True)
             for a in arts:
                 a["origin"] = source
             print(f"[discover] {site['site_id']}: {len(arts)} hits via {source}", flush=True)
-            # prefer English for the first pass; other languages are kept as backup
-            arts.sort(key=lambda a: a.get("language", "") != "English")
+            if source == "gdelt":  # GDELT mixes languages; prefer English there
+                arts.sort(key=lambda a: a.get("language", "") != "English")
             for a in dedupe_articles(arts)[:per_site]:
                 rows.append({
                     "site_id": site["site_id"],

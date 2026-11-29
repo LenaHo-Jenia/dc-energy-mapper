@@ -23,3 +23,10 @@ def test_generic_words_do_not_count():
 
 def test_regional_clusters_accept_any_facility():
     assert matches_site("Equinix Profile Park", {"name": "Dublin region", "operator": "Multiple", "city": "Dublin"})
+
+
+def test_power_plant_serving_site_is_kept():
+    meta = {"name": "Prometheus", "operator": "Meta", "city": "New Albany", "region": "Ohio",
+            "search_terms": "Meta Prometheus New Albany"}
+    assert not matches_site("Socrates North power plant", meta)
+    assert matches_site("Socrates North power plant", meta, serves_site=True)

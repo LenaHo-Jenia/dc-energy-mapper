@@ -51,6 +51,8 @@ class OppositionType(str, Enum):
 class EnergyClaim(BaseModel):
     source: EnergySource
     facility: str = Field(default="", description="Facility/project the quote is about, as named in the text")
+    serves_site: Optional[bool] = Field(
+        default=None, description="True if `facility` is a power plant or other infrastructure built for or supplying the site")
     status: Status = Status.UNKNOWN
     capacity_mw: Optional[float] = Field(default=None, ge=0)
     on_site: Optional[bool] = Field(
@@ -74,6 +76,7 @@ class EnergyClaim(BaseModel):
 class OppositionClaim(BaseModel):
     type: OppositionType
     facility: str = ""
+    serves_site: Optional[bool] = None
     actors: list[str] = Field(default_factory=list)
     concerns: list[str] = Field(default_factory=list)
     quote: str = Field(min_length=10)

@@ -22,8 +22,10 @@ Rules:
 - Only report facts about THIS site (given below). Ignore other facilities and generic industry talk.
 - Every claim needs `quote`: one sentence copied verbatim from the document that supports it. Do not paraphrase.
 - Every claim needs `facility`: the facility or project the quote is about, named as in the document
-  (e.g. "Colossus 2", "Amazon's Hilliard campus"). If a document covers several projects, only report
-  claims whose quote is about THIS site.
+  (e.g. "Colossus 2", "Amazon's Hilliard campus", "McCloud power plant"). Set `serves_site` to true when
+  that facility is a power plant, substation, pipeline or other infrastructure built for or supplying
+  THIS site. If a document covers several projects, only report claims whose quote is about THIS site.
+- The document may be in any language. Copy quotes verbatim in the document's original language.
 - energy: sources that power or are planned to power the site.
   "grid": the site is or will be supplied through the local utility / transmission grid - e.g. a named
   utility serving it, a substation or transmission line built for it, an interconnection agreement.
@@ -41,10 +43,10 @@ Rules:
 
 JSON shape:
 {"is_about_site": bool,
- "energy": [{"source": "gas|battery|nuclear|smr|solar|wind|hydro|geothermal|coal|diesel|fuel_cell|grid|other", "facility": str,
+ "energy": [{"source": "gas|battery|nuclear|smr|solar|wind|hydro|geothermal|coal|diesel|fuel_cell|grid|other", "facility": str, "serves_site": bool|null,
              "status": "operating|under_construction|planned|proposed|cancelled|unknown",
              "capacity_mw": number|null, "on_site": bool|null, "quote": str, "confidence": number}],
- "opposition": [{"type": "protest|lawsuit|permit_challenge|zoning_dispute|public_hearing_objection|petition|moratorium|other", "facility": str,
+ "opposition": [{"type": "protest|lawsuit|permit_challenge|zoning_dispute|public_hearing_objection|petition|moratorium|other", "facility": str, "serves_site": bool|null,
                  "actors": [str], "concerns": [str], "quote": str, "confidence": number}]}"""
 
 MAX_CHARS = 9000
@@ -190,11 +192,11 @@ def extract_document(site: dict, doc: dict, llm: LLMFn = openai_llm,
                                  capacity_mw=c.capacity_mw, quote=c.quote,
                                  model_confidence=c.confidence, grounding_score=score,
                                  grounded=ok, facility=c.facility,
-                                 site_match=matches_site(c.facility, site), **common))
+                                 site_match=matches_site(c.facility, site, c.serves_site), **common))
     for c in result.opposition:
         ok, score = is_grounded(c.quote, text, threshold)
         out.append(GroundedClaim(kind="opposition", label=c.type.value, quote=c.quote,
                                  model_confidence=c.confidence, grounding_score=score,
                                  grounded=ok, facility=c.facility,
-                                 site_match=matches_site(c.facility, site), **common))
+                                 site_match=matches_site(c.facility, site, c.serves_site), **common))
     return out

@@ -67,3 +67,13 @@ def test_bing_rss_parsing():
     assert arts[0]["url"] == "https://news.example.com/a?id=1"
     assert arts[0]["domain"] == "news.example.com" and arts[0]["seendate"] == "20260414T200000Z"
     assert arts[1]["url"] == "https://other.example.org/b"
+
+
+def test_local_language_queries():
+    from dcmap.discover import queries_for
+    es = queries_for({"search_terms": "Meta Talavera", "country": "ES"})
+    assert es[0] == ("Meta Talavera energía", "es-ES", "Spanish") and es[-1][2] == "English"
+    br = queries_for({"search_terms": "TikTok Pecém", "country": "BR"})
+    assert br[0][1] == "pt-BR" and br[0][2] == "Portuguese"
+    us = queries_for({"search_terms": "xAI Memphis", "country": "US"})
+    assert {q[2] for q in us} == {"English"} and len(us) == 3
