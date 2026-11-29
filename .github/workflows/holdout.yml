@@ -1,6 +1,6 @@
 name: holdout
 
-# Held-out evaluation: runs the unchanged pipeline on sites that were labelled
+# Held-out evaluation (re-run after provider quota reset): runs the unchanged pipeline on sites that were labelled
 # (data/labels_holdout.csv) before the pipeline ever saw them, and commits the scores.
 # Needs a repository secret LLM_API_KEY for any OpenAI-compatible endpoint
 # (defaults to Groq's free tier; override with repository variables LLM_BASE_URL / LLM_MODEL).
