@@ -60,7 +60,7 @@ To get an honest estimate, 12 **new** sites ([`data/sites_holdout.csv`](data/sit
 | Energy sources (P / R / F1) | 0.56 / 0.65 / 0.60 | **0.69 / 0.50 / 0.58** |
 | Opposition detection (P / R / F1) | 1.00 / 0.79 / 0.88 | **0.80 / 0.40 / 0.53** |
 | Calibration error (ECE, energy) | 0.40 | 0.27 |
-| Sites with any grounded evidence | 11 / 15 | 7 / 12 |
+| Sites with any grounded evidence | 15 / 15 | 7 / 12 |
 
 **Reading the gap**
 
