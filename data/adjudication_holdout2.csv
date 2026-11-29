@@ -1,0 +1,9 @@
+site_id,predicted_label,gold_has_it,verdict,reason
+google-the-dalles,geothermal,0,valid,"Quaise Project Obsidian 50 MW PPA announced 2026-11-17, explicitly to serve Google's data centers in The Dalles; missed by the 15-minute labeling search"
+google-the-dalles,grid,0,valid,"Article states the energy is delivered to The Dalles over the grid"
+meta-talavera,solar,0,valid,"Spanish source: a newly built photovoltaic plant will supply the data center"
+tiktok-pecem,grid,0,valid,"Portuguese source: grid access request to Aneel for the data center; contracted wind is delivered via the grid"
+tiktok-pecem,diesel,0,invalid,"120 diesel generators are backup; the guide excludes routine backup unless it is the subject of a dispute (here it is only a criticism in a licensing review)"
+scala-eldorado,wind,0,invalid,"Company-level PPAs, not specific to Eldorado do Sul"
+scala-eldorado,hydro,0,invalid,"Company-level PPAs, not specific to Eldorado do Sul"
+scala-eldorado,other,0,invalid,"'100% renewable certified' is not a source"

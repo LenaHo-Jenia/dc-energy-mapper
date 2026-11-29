@@ -74,6 +74,31 @@ To get an honest estimate, 12 **new** sites ([`data/sites_holdout.csv`](data/sit
 
 **Next steps, in order of expected gain:** Spanish and Portuguese queries for non-US sites; linking named power plants back to their site; and utility filings and interconnection queues as structured sources for grid supply.
 
+## Second held-out set (v3)
+
+The held-out analysis above pointed to two fixes: **local-language news queries** (Spanish and Portuguese, using the matching Bing market) and **linking power plants built for a site** (the model marks a facility as `serves_site`). These were implemented as v3 and evaluated on a second set of 9 new sites, including Spain and Brazil. The sites were labelled and committed (`aa8518f`) before v3 was written.
+
+| | Held-out 1 (v2, 12 sites) | **Held-out 2 (v3, 9 sites)** |
+|---|---|---|
+| Opposition detection (P / R / F1) | 0.80 / 0.40 / 0.53 | **0.83 / 1.00 / 0.91** |
+| Energy sources (P / R / F1), strict | 0.69 / 0.50 / 0.58 | **0.33 / 0.44 / 0.38** |
+| Energy sources, after adjudicating false positives | – | 0.67 / 0.62 / 0.64 |
+| Quotes verified in source text | 98.1% | 98.0% |
+| Non-English documents used | 0 | 27 of 71 |
+
+**What happened**
+
+- **The coverage fix worked for opposition.** Spanish and Portuguese queries surfaced the Talavera objections and the Anacé protests and lawsuit at Pecém, so all 5 sites with documented opposition were found. With only 5 positive sites, this is encouraging rather than conclusive.
+- **Strict energy precision fell, mostly because the pipeline found evidence the labels missed.** Each of the 8 energy false positives was reviewed against its quote ([`data/adjudication_holdout2.csv`](data/adjudication_holdout2.csv)). Four are correct and were missed by the 15-minute labeling search:
+  - a geothermal PPA for Google's The Dalles campus announced on 17 November 2026;
+  - a dedicated solar plant for Meta Talavera, reported only in Spanish;
+  - two grid connections.
+
+  The other four are real errors: company-level PPAs attributed to one site, a "100% renewable" claim labelled as a source, and backup diesel.
+
+  The gold file was **not** edited. The strict row is the official score, and the adjudicated row is reported separately so both can be checked. Adjudication only corrects false positives, so it cannot fix labels the pipeline also missed.
+- **Remaining misses are about thin news coverage.** Three US sites (AWS Madison, Stargate Milam, QTS Fayetteville) produced no energy evidence. The Milam query returned a single article.
+
 ## Pipeline
 
 ```mermaid
