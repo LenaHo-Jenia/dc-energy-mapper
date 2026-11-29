@@ -17,6 +17,7 @@ from pathlib import Path
 import pandas as pd
 
 from .schema import GroundedClaim
+from . import agreement as agreement_mod
 from . import aggregate, discover, evaluate, extract, fetch, mapviz, sites
 
 
@@ -93,6 +94,13 @@ def cmd_evaluate(a):
     print(f"[evaluate] full report: {out}")
 
 
+def cmd_agreement(a):
+    gold = pd.concat([pd.read_csv(p, keep_default_na=False) for p in a.a])
+    other = pd.read_csv(a.b, keep_default_na=False)
+    report = agreement_mod.agreement(gold, other)
+    print(json.dumps(report, indent=2))
+
+
 def cmd_run(a):
     for f in (cmd_discover, cmd_extract, cmd_summarise, cmd_map):
         f(a)
@@ -126,6 +134,11 @@ def main(argv=None):
     sp.add_argument("--gold", required=True)
     sp.add_argument("--threshold", type=float, default=0.5)
     sp.set_defaults(fn=cmd_evaluate)
+
+    sp = sub.add_parser("agreement", help="Cohen's kappa between two label files")
+    sp.add_argument("--a", nargs="+", default=["data/labels_gold.csv", "data/labels_holdout.csv"])
+    sp.add_argument("--b", default="data/labels_annotator2.csv")
+    sp.set_defaults(fn=cmd_agreement)
 
     a = p.parse_args(argv)
     if hasattr(a, "out"):
