@@ -2,7 +2,7 @@
 
 **Evidence-grounded mapping of energy sources and local opposition at 36 data center sites**
 
-*Working paper, December 2026.* [PDF version](paper/paper.pdf) · [Data and code](https://github.com/LenaHo-Jenia/dc-energy-mapper) · [Interactive map](https://lenaho-jenia.github.io/dc-energy-mapper/data/out/map.html)
+*Le-Na Ho · Working paper, December 2026.* [PDF version](paper/paper.pdf) · [Data and code](https://github.com/LenaHo-Jenia/dc-energy-mapper) · [Interactive map](https://lenaho-jenia.github.io/dc-energy-mapper/data/out/map.html)
 
 ## Abstract
 
