@@ -116,10 +116,16 @@ def cmd_eia(a):
         m = eia_mod.match(sites_all, gens, radius_km=radius)
         lab = eia_mod.site_labels(m, sites_all).set_index("site_id")
         news_l = news["energy_sources"].reindex(lab.index).fillna("")
-        union = pd.Series({sid: ";".join(sorted(set(filter(None, (news_l[sid] + ";" + lab.loc[sid, "eia_sources"]).split(";")))))
-                           for sid in lab.index})
+        firm = lab["eia_sources"].map(lambda x: ";".join(t for t in x.split(";") if t in eia_mod.FIRM))
+
+        def union(a, b):
+            return pd.Series({sid: ";".join(sorted(set(filter(None, (a[sid] + ";" + b[sid]).split(";")))))
+                              for sid in lab.index})
+
         report["by_radius"][str(radius)] = evaluate.compare_label_sources(
-            gold, {"news": news_l, "eia": lab["eia_sources"], "news_or_eia": union}, eia_mod.LABELS_EIA_CAN_SEE)
+            gold, {"news": news_l, "eia_all": lab["eia_sources"], "eia_firm": firm,
+                   "news_or_eia_all": union(news_l, lab["eia_sources"]), "news_or_eia_firm": union(news_l, firm)},
+            eia_mod.LABELS_EIA_CAN_SEE)
         if radius == a.radius[0]:
             m.to_csv(a.out / "eia_matches.csv", index=False)
             lab.join(news_l.rename("news_sources")).join(

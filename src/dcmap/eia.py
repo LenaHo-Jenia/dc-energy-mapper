@@ -35,6 +35,9 @@ TECH_MAP = [
     (r"coal", "coal"),
     (r"petroleum", "diesel"),
 ]
+# Firm sources are the ones built *for* large loads; solar and battery projects near a
+# site are usually ordinary grid-scale projects, so they are reported separately.
+FIRM = {"gas", "nuclear", "fuel_cell", "coal"}
 LABELS_EIA_CAN_SEE = ["gas", "battery", "solar", "wind", "nuclear", "hydro", "geothermal", "coal", "fuel_cell"]
 
 
