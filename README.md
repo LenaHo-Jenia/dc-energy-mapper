@@ -207,7 +207,8 @@ The seed list has 15 well-known sites so the whole pipeline runs in minutes. The
 
 ## Limitations and next steps
 
-- News coverage is uneven: large US projects are well reported, and many sites in Asia and LATAM are not. Non-English sources (GDELT covers 65+ languages) are the next step.
+- **Single-annotator labels.** All gold labels were compiled by one annotator, following [`docs/labeling_guide.md`](docs/labeling_guide.md), with a source link for every label. Inter-annotator agreement has not been measured yet. The tooling is ready (`dcmap agreement`, Cohen's kappa) along with a 10-site sheet for an independent second annotator ([`docs/annotation_round2.md`](docs/annotation_round2.md)). The adjudication of the second held-out set suggests label recall is the weaker side: a 15-minute search misses some recent or non-English evidence.
+- News coverage is uneven: large US projects are well reported, and many sites in Asia and LATAM are not. Spanish and Portuguese queries (v3) helped. Other languages are the next step.
 - Utility integrated resource plans and interconnection queues are the most authoritative source for planned capacity and should be added as structured inputs.
 - "Opposition" is recorded when documented, not weighted by severity. A natural extension is linking it to outcomes (delays, cancellations, conditions imposed).
 - Entity resolution between article mentions and inventory rows is currently done by query anchoring. A dedicated linking step would improve precision for clusters such as Northern Virginia.
