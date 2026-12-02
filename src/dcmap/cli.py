@@ -18,6 +18,7 @@ import pandas as pd
 
 from .schema import GroundedClaim
 from . import agreement as agreement_mod
+from . import eia as eia_mod
 from . import aggregate, discover, evaluate, extract, fetch, mapviz, sites
 
 
@@ -101,6 +102,32 @@ def cmd_agreement(a):
     print(json.dumps(report, indent=2))
 
 
+def cmd_eia(a):
+    sites_all = pd.concat([sites.load_sites(p) for p in a.sites], ignore_index=True)
+    sites_all = sites_all[sites_all["country"].astype(str).str.upper() == "US"]
+    gold = pd.concat([pd.read_csv(p, keep_default_na=False) for p in a.gold], ignore_index=True)
+    gold = gold[gold["site_id"].isin(sites_all["site_id"])]
+    news = pd.concat([aggregate.load_summary(p) for p in a.news], ignore_index=True).set_index("site_id")
+    gens = eia_mod.load_generators(eia_mod.download())
+    print(f"[eia] {len(gens)} planned or recently built generators, {len(sites_all)} US sites", flush=True)
+
+    report = {"n_sites": int(len(gold)), "labels": eia_mod.LABELS_EIA_CAN_SEE, "by_radius": {}}
+    for radius in a.radius:
+        m = eia_mod.match(sites_all, gens, radius_km=radius)
+        lab = eia_mod.site_labels(m, sites_all).set_index("site_id")
+        news_l = news["energy_sources"].reindex(lab.index).fillna("")
+        union = pd.Series({sid: ";".join(sorted(set(filter(None, (news_l[sid] + ";" + lab.loc[sid, "eia_sources"]).split(";")))))
+                           for sid in lab.index})
+        report["by_radius"][str(radius)] = evaluate.compare_label_sources(
+            gold, {"news": news_l, "eia": lab["eia_sources"], "news_or_eia": union}, eia_mod.LABELS_EIA_CAN_SEE)
+        if radius == a.radius[0]:
+            m.to_csv(a.out / "eia_matches.csv", index=False)
+            lab.join(news_l.rename("news_sources")).join(
+                gold.set_index("site_id")["energy_sources"].rename("gold_sources")).to_csv(a.out / "eia_site_labels.csv")
+    (a.out / "eia_report.json").write_text(json.dumps(report, indent=2))
+    print(json.dumps(report["by_radius"], indent=2))
+
+
 def cmd_run(a):
     for f in (cmd_discover, cmd_extract, cmd_summarise, cmd_map):
         f(a)
@@ -134,6 +161,15 @@ def main(argv=None):
     sp.add_argument("--gold", required=True)
     sp.add_argument("--threshold", type=float, default=0.5)
     sp.set_defaults(fn=cmd_evaluate)
+
+    sp = sub.add_parser("eia", help="cross-check US sites against EIA-860M generators")
+    sp.add_argument("--sites", nargs="+", default=["data/sites_seed.csv", "data/sites_holdout.csv", "data/sites_holdout2.csv"])
+    sp.add_argument("--gold", nargs="+", default=["data/labels_gold.csv", "data/labels_holdout.csv", "data/labels_holdout2.csv"])
+    sp.add_argument("--news", nargs="+", default=["data/out/site_summary.csv", "data/out_holdout/site_summary.csv",
+                                                   "data/out_holdout2/site_summary.csv"])
+    sp.add_argument("--radius", nargs="+", type=float, default=[10.0, 5.0, 25.0])
+    sp.add_argument("--out", type=Path, default=Path("data/out_eia"))
+    sp.set_defaults(fn=cmd_eia)
 
     sp = sub.add_parser("agreement", help="Cohen's kappa between two label files")
     sp.add_argument("--a", nargs="+", default=["data/labels_gold.csv", "data/labels_holdout.csv"])

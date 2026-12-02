@@ -97,3 +97,22 @@ def grounding_report(claims: pd.DataFrame) -> dict:
     by_kind = claims.groupby("kind")["grounded"].mean().round(3).to_dict()
     return {"n_claims": int(len(claims)), "grounded_rate": round(float(claims["grounded"].mean()), 3),
             "grounded_rate_by_kind": by_kind}
+
+
+def compare_label_sources(gold: pd.DataFrame, predictions: dict[str, pd.Series], labels: list[str]) -> dict:
+    """P/R/F1 of several prediction sources on a restricted label set.
+
+    `predictions` maps a source name to a Series indexed by site_id holding
+    ';'-separated labels. Only sites present in `gold` are scored.
+    """
+    out = {}
+    truth = {r.site_id: _split(r.energy_sources) & set(labels) for r in gold.itertuples()}
+    for name, pred in predictions.items():
+        tp = fp = fn = 0
+        for sid, t in truth.items():
+            p = _split(pred.get(sid, "")) & set(labels)
+            tp += len(p & t)
+            fp += len(p - t)
+            fn += len(t - p)
+        out[name] = prf(tp, fp, fn)
+    return out
