@@ -21,7 +21,7 @@
         "fp": 7,
         "fn": 10
       },
-      "eia": {
+      "eia_all": {
         "precision": 0.391,
         "recall": 0.333,
         "f1": 0.36,
@@ -29,13 +29,29 @@
         "fp": 14,
         "fn": 18
       },
-      "news_or_eia": {
+      "eia_firm": {
+        "precision": 0.857,
+        "recall": 0.222,
+        "f1": 0.353,
+        "tp": 6,
+        "fp": 1,
+        "fn": 21
+      },
+      "news_or_eia_all": {
         "precision": 0.488,
         "recall": 0.741,
         "f1": 0.588,
         "tp": 20,
         "fp": 21,
         "fn": 7
+      },
+      "news_or_eia_firm": {
+        "precision": 0.692,
+        "recall": 0.667,
+        "f1": 0.679,
+        "tp": 18,
+        "fp": 8,
+        "fn": 9
       }
     },
     "5.0": {
@@ -47,7 +63,7 @@
         "fp": 7,
         "fn": 10
       },
-      "eia": {
+      "eia_all": {
         "precision": 0.375,
         "recall": 0.111,
         "f1": 0.171,
@@ -55,12 +71,28 @@
         "fp": 5,
         "fn": 24
       },
-      "news_or_eia": {
+      "eia_firm": {
+        "precision": 0.667,
+        "recall": 0.074,
+        "f1": 0.133,
+        "tp": 2,
+        "fp": 1,
+        "fn": 25
+      },
+      "news_or_eia_all": {
         "precision": 0.586,
         "recall": 0.63,
         "f1": 0.607,
         "tp": 17,
         "fp": 12,
+        "fn": 10
+      },
+      "news_or_eia_firm": {
+        "precision": 0.68,
+        "recall": 0.63,
+        "f1": 0.654,
+        "tp": 17,
+        "fp": 8,
         "fn": 10
       }
     },
@@ -73,7 +105,7 @@
         "fp": 7,
         "fn": 10
       },
-      "eia": {
+      "eia_all": {
         "precision": 0.289,
         "recall": 0.407,
         "f1": 0.338,
@@ -81,13 +113,29 @@
         "fp": 27,
         "fn": 16
       },
-      "news_or_eia": {
+      "eia_firm": {
+        "precision": 0.875,
+        "recall": 0.259,
+        "f1": 0.4,
+        "tp": 7,
+        "fp": 1,
+        "fn": 20
+      },
+      "news_or_eia_all": {
         "precision": 0.382,
         "recall": 0.778,
         "f1": 0.512,
         "tp": 21,
         "fp": 34,
         "fn": 6
+      },
+      "news_or_eia_firm": {
+        "precision": 0.692,
+        "recall": 0.667,
+        "f1": 0.679,
+        "tp": 18,
+        "fp": 8,
+        "fn": 9
       }
     }
   }
