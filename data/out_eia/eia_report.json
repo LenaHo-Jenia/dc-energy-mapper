@@ -1,0 +1,94 @@
+{
+  "n_sites": 27,
+  "labels": [
+    "gas",
+    "battery",
+    "solar",
+    "wind",
+    "nuclear",
+    "hydro",
+    "geothermal",
+    "coal",
+    "fuel_cell"
+  ],
+  "by_radius": {
+    "10.0": {
+      "news": {
+        "precision": 0.708,
+        "recall": 0.63,
+        "f1": 0.667,
+        "tp": 17,
+        "fp": 7,
+        "fn": 10
+      },
+      "eia": {
+        "precision": 0.391,
+        "recall": 0.333,
+        "f1": 0.36,
+        "tp": 9,
+        "fp": 14,
+        "fn": 18
+      },
+      "news_or_eia": {
+        "precision": 0.488,
+        "recall": 0.741,
+        "f1": 0.588,
+        "tp": 20,
+        "fp": 21,
+        "fn": 7
+      }
+    },
+    "5.0": {
+      "news": {
+        "precision": 0.708,
+        "recall": 0.63,
+        "f1": 0.667,
+        "tp": 17,
+        "fp": 7,
+        "fn": 10
+      },
+      "eia": {
+        "precision": 0.375,
+        "recall": 0.111,
+        "f1": 0.171,
+        "tp": 3,
+        "fp": 5,
+        "fn": 24
+      },
+      "news_or_eia": {
+        "precision": 0.586,
+        "recall": 0.63,
+        "f1": 0.607,
+        "tp": 17,
+        "fp": 12,
+        "fn": 10
+      }
+    },
+    "25.0": {
+      "news": {
+        "precision": 0.708,
+        "recall": 0.63,
+        "f1": 0.667,
+        "tp": 17,
+        "fp": 7,
+        "fn": 10
+      },
+      "eia": {
+        "precision": 0.289,
+        "recall": 0.407,
+        "f1": 0.338,
+        "tp": 11,
+        "fp": 27,
+        "fn": 16
+      },
+      "news_or_eia": {
+        "precision": 0.382,
+        "recall": 0.778,
+        "f1": 0.512,
+        "tp": 21,
+        "fp": 34,
+        "fn": 6
+      }
+    }
+  }
+}
