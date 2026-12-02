@@ -20,6 +20,9 @@ Documented opposition appears at 29 of 36 sites, at similar rates with and witho
 | Held-out 1 | 12 | US (9), Chile, Spain, Uruguay | Labelled before version 2 was run |
 | Held-out 2 | 9 | US (6), Brazil (2), Spain | Labelled before version 3 was written |
 
+![Figure 1. Pipeline and validation design](figures/fig0_pipeline.png)
+*Figure 1. Pipeline and validation design. Each version was evaluated on sites labelled before it was run.*
+
 For each site, the pipeline retrieves news articles in English and, where relevant, in Spanish or Portuguese. An LLM then returns structured claims about energy sources and opposition events. Three rules decide which claims are kept:
 
 - **Grounding.** Each claim must include a sentence that can be found verbatim in the article.
@@ -32,13 +35,13 @@ Gold labels follow a written [guide](labeling_guide.md), and each label links to
 
 ### 2.1 Gas is the most common dedicated source
 
-![Figure 1](figures/fig1_sources.png)
-*Figure 1. Energy sources planned or in use, by number of sites (gold labels; a site can have several).*
+![Figure 2](figures/fig1_sources.png)
+*Figure 2. Energy sources planned or in use, by number of sites (gold labels; a site can have several).*
 
 Grid supply is the most frequent source (21 of 36 sites), followed by natural gas at 14 sites. In most gas cases the plant is dedicated to the campus rather than part of a utility's general fleet. Across six sites, verified quotes state about 9.9 GW of gas-fired capacity. The largest is a 4.5 GW plant at Homer City, Pennsylvania, on the site of a retired coal station.
 
-![Figure 2](figures/fig2_gas_capacity.png)
-*Figure 2. Gas-fired capacity tied to each site, as the largest figure stated in a verified quote. Project Jade's 2.7 GW covers turbines and fuel cells together.*
+![Figure 3](figures/fig2_gas_capacity.png)
+*Figure 3. Gas-fired capacity tied to each site, as the largest figure stated in a verified quote. Project Jade's 2.7 GW covers turbines and fuel cells together.*
 
 Nuclear appears in two forms with very different timing. Two sites rely on existing reactors: the restart of Three Mile Island Unit 1, and co-location at Susquehanna. The other two plan new reactors that would not deliver power before the 2030s.
 
@@ -66,8 +69,8 @@ Only five of the twelve US gas sites have a planned or recently built gas genera
 
 ### 2.3 Opposition is widespread and runs through institutions
 
-![Figure 3](figures/fig3_opposition_types.png)
-*Figure 3. Types of documented opposition (verified claims; one site can contribute several).*
+![Figure 4](figures/fig3_opposition_types.png)
+*Figure 4. Types of documented opposition (verified claims; one site can contribute several).*
 
 Documented opposition appears at 29 of 36 sites. The rate is the same for sites with fossil generation (12 of 15) and without it (17 of 21). The grounds documented in the sources go well beyond emissions to water use, electricity rates, transmission lines and land use.
 

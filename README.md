@@ -122,18 +122,7 @@ Scores on the labels EIA can observe (gas, nuclear, fuel cells, solar, batteries
 
 ## Pipeline
 
-```mermaid
-flowchart LR
-    A[Site list<br/>name, operator, lat/lon] --> B[Discover<br/>GDELT news API<br/>+ manual URLs]
-    B --> C[Fetch & clean<br/>trafilatura, cached]
-    C --> D[LLM extraction<br/>JSON schema, per site]
-    D --> E{Quote found<br/>in source?}
-    E -- yes --> F[Grounded claims]
-    E -- no --> G[Flagged, excluded]
-    F --> H[Site rollup<br/>noisy-OR across outlets]
-    H --> I[Map / dashboard]
-    H --> J[Evaluation vs<br/>hand labels]
-```
+![Pipeline and validation design](docs/figures/fig0_pipeline.png)
 
 | Stage | Module | Notes |
 |---|---|---|

@@ -49,7 +49,7 @@ Electricity demand from data centers is growing faster than many grids can conne
 
 For investors, this creates a measurement problem. Company-level reporting aggregates across sites, and the site-level facts are scattered across sources that are unstructured, uneven in coverage and often not in English. This paper asks two questions, following MSCI Institute's Challenge~5: which energy resources are planned behind data centers, and where is there documented social opposition?
 
-We make three contributions. First, we describe a pipeline that turns public reporting into site-level claims, each tied to a verbatim quote and a URL (Section~\ref{sec:method}). Second, we report what these claims show for 36 large projects, and we compare them with the official US generator inventory (Section~\ref{sec:results}). Third, we evaluate the pipeline against hand-labelled data on two sets of sites that were labelled before the pipeline was run on them, and we report its errors as well as its scores (Section~\ref{sec:eval}).
+We make three contributions. First, we describe a pipeline that turns public reporting into site-level claims, each tied to a verbatim quote and a URL (Section~\ref{sec:method}, Figure~\ref{fig:pipeline}). Second, we report what these claims show for 36 large projects, and we compare them with the official US generator inventory (Section~\ref{sec:results}). Third, we evaluate the pipeline against hand-labelled data on two sets of sites that were labelled before the pipeline was run on them, and we report its errors as well as its scores (Section~\ref{sec:eval}).
 
 \section{Data and method}\label{sec:method}
 
@@ -77,6 +77,12 @@ Total & 36 & 8 countries; 27 sites in the US \\
 \item \emph{Site linking.} The model names the facility each quote refers to. Claims about other projects in the same article are discarded, except for power plants identified as built for, or supplying, the site.
 \item \emph{Independence.} Confidence that a site has a given source is combined across distinct outlets with a noisy-OR, so that syndicated copies of one story count once.
 \end{enumerate}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{pipeline.pdf}
+\caption{Pipeline and validation design. Claims are kept only if their quote is found in the source and they refer to the site. Each version was evaluated on sites labelled before it was run, and the error analysis informed the next version.}\label{fig:pipeline}
+\end{figure}
 
 \paragraph{Labels.} Gold labels were compiled by a single annotator following a written guide: about 15 minutes of search per site, a fixed vocabulary of sources, and opposition coded as present only when an organised action is documented (a lawsuit, permit appeal, petition, protest, objection at a hearing or moratorium). Every label links to its sources.
 
