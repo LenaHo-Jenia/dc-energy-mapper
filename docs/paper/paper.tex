@@ -1,0 +1,191 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage{fontspec}
+\setmainfont{texgyrepagella}[Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic]
+\usepackage[margin=2.6cm]{geometry}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{caption}
+\captionsetup{font=small,labelfont=bf,labelsep=period,skip=6pt}
+\usepackage{enumitem}
+\setlist{itemsep=2pt,topsep=4pt}
+\usepackage{xcolor}
+\definecolor{link}{HTML}{1F4E79}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=link,urlcolor=link,citecolor=link]{hyperref}
+\usepackage{titlesec}
+\titleformat{\section}{\large\bfseries}{\thesection}{0.8em}{}
+\titleformat{\subsection}{\normalsize\bfseries}{\thesubsection}{0.8em}{}
+\titlespacing*{\section}{0pt}{1.4em}{0.5em}
+\titlespacing*{\subsection}{0pt}{1.0em}{0.3em}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\fancyfoot[C]{\footnotesize\thepage}
+\fancyhead[R]{\footnotesize\color{gray}Working paper, December 2026}
+\setlength{\parskip}{0.35em}
+\graphicspath{{../figures/}}
+
+\newcommand{\authorname}{LenaHo-Jenia}
+
+\title{\vspace{-1.2cm}\textbf{Powering the AI Build-Out}\\[0.3em]
+\large Evidence-grounded mapping of energy sources and local opposition\\ at 36 data center sites}
+\author{\authorname\\[0.2em]\small\href{https://github.com/LenaHo-Jenia/dc-energy-mapper}{github.com/LenaHo-Jenia/dc-energy-mapper}}
+\date{\small Working paper, December 2026}
+
+\begin{document}
+\maketitle
+\thispagestyle{empty}
+
+\begin{abstract}
+\noindent How a data center is powered is decided site by site and reported mostly in local news, utility filings and county hearings, not in corporate disclosures. We build a pipeline that extracts planned energy sources and documented opposition from public reporting, keeping a claim only if its supporting quote is found verbatim in the source. Applied to 36 large projects in eight countries, it shows that natural gas is planned or in use at 14 sites, frequently as dedicated generation built next to the campus. Of the 12 US sites with gas, only five have a matching planned or recently built gas generator within 10\,km in EIA-860M, the official generator inventory, which suggests that grid-oriented statistics understate fossil lock-in at data centers. Documented opposition appears at 29 of 36 sites, at similar rates with and without fossil generation, and runs largely through courts and permitting. On two held-out sets labelled before evaluation, the pipeline reaches 0.80--0.83 precision for opposition and an F1 of 0.38--0.58 for energy sources (0.64 after adjudicating false positives).
+\end{abstract}
+
+\section{Introduction}
+
+Electricity demand from data centers is growing faster than many grids can connect new load. Developers have responded by building generation of their own, by contracting existing plants, and by choosing sites near spare transmission capacity. These choices differ from campus to campus, even within one company, and they determine the emissions, permitting exposure and construction timeline of each project.
+
+For investors, this creates a measurement problem. Company-level reporting aggregates across sites, and the site-level facts are scattered across sources that are unstructured, uneven in coverage and often not in English. This paper asks two questions, following MSCI Institute's Challenge~5: which energy resources are planned behind data centers, and where is there documented social opposition?
+
+We make three contributions. First, we describe a pipeline that turns public reporting into site-level claims, each tied to a verbatim quote and a URL (Section~\ref{sec:method}). Second, we report what these claims show for 36 large projects, and we compare them with the official US generator inventory (Section~\ref{sec:results}). Third, we evaluate the pipeline against hand-labelled data on two sets of sites that were labelled before the pipeline was run on them, and we report its errors as well as its scores (Section~\ref{sec:eval}).
+
+\section{Data and method}\label{sec:method}
+
+\paragraph{Sites.} The sample consists of 36 sites in three sets (Table~\ref{tab:sample}). The development set of 15 sites was used to design the pipeline. The two held-out sets (12 and 9 sites) were labelled and committed to the repository before the corresponding version of the pipeline was run on them. Sites were chosen because they are large or widely reported, so the sample is not representative of data centers in general.
+
+\begin{table}[h]
+\centering\small
+\caption{Composition of the sample.}\label{tab:sample}
+\begin{tabular}{lrl}
+\toprule
+Set & Sites & Countries \\
+\midrule
+Development & 15 & US (12), Ireland, Malaysia, Mexico \\
+Held-out 1 & 12 & US (9), Chile, Spain, Uruguay \\
+Held-out 2 & 9 & US (6), Brazil (2), Spain \\
+\midrule
+Total & 36 & 8 countries; 27 sites in the US \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Extraction.} For each site, the pipeline retrieves news articles through search queries in English and, for sites in Spanish- or Portuguese-speaking countries, in the local language. An LLM (gpt-oss-120b, with a smaller fallback when the provider's quota is reached) reads each article and returns structured claims of two kinds: an energy source with its status and stated capacity, and an opposition event with its type. Three rules govern what is kept:
+\begin{enumerate}
+\item \emph{Grounding.} Each claim must include a sentence copied from the article. The quote is matched against the source text after normalisation, and claims whose quote is not found are discarded.
+\item \emph{Site linking.} The model names the facility each quote refers to. Claims about other projects in the same article are discarded, except for power plants identified as built for, or supplying, the site.
+\item \emph{Independence.} Confidence that a site has a given source is combined across distinct outlets with a noisy-OR, so that syndicated copies of one story count once.
+\end{enumerate}
+
+\paragraph{Labels.} Gold labels were compiled by a single annotator following a written guide: about 15 minutes of search per site, a fixed vocabulary of sources, and opposition coded as present only when an organised action is documented (a lawsuit, permit appeal, petition, protest, objection at a hearing or moratorium). Every label links to its sources.
+
+\paragraph{Official data.} For the 27 US sites, we match generators listed in the October 2026 release of EIA-860M \cite{eia860m} that are planned or entered service since 2023, within a radius of 5, 10 or 25\,km.
+
+\section{Results}\label{sec:results}
+
+\subsection{Gas is the most common dedicated source}
+
+Grid supply is the most frequent source (21 of 36 sites), followed by natural gas at 14 sites (Figure~\ref{fig:sources}). Batteries and solar each appear at five sites and nuclear at four. In most gas cases the plant is dedicated to the campus rather than part of a utility's general fleet. Figure~\ref{fig:gas} shows the capacities stated in verified quotes, which total about 9.9\,GW across six sites. The largest, at Homer City in Pennsylvania, is a 4.5\,GW plant on the site of a retired coal station \cite{utilitydive_homer}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{fig1_sources.png}
+\caption{Energy sources planned or in use, by number of sites (gold labels; a site can have several).}\label{fig:sources}
+\end{figure}
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{fig2_gas_capacity.png}
+\caption{Gas-fired capacity tied to each site, as the largest figure stated in a verified quote. Some figures may include co-located non-gas units; Project Jade's 2.7\,GW covers turbines and fuel cells together.}\label{fig:gas}
+\end{figure}
+
+Nuclear appears in two forms with very different timing. Two sites rely on existing reactors, through the restart of Three Mile Island Unit~1 under a 20-year purchase agreement and through co-location at Susquehanna. The other two plan new reactors that would not deliver power before the 2030s. Treating both as nuclear exposure would combine near-term supply with long-dated options.
+
+\subsection{Dedicated gas is often missing from official data}
+
+Table~\ref{tab:eia} compares news-based evidence with EIA-860M for the 12 US sites whose gold label includes gas. Only five have a planned or recently built gas generator within 10\,km, and in one of these (El Paso) the matched units belong to an existing utility station rather than the dedicated plant reported in the news. The sites without a match include xAI's Colossus in Memphis, where gas turbines operated before permits were settled \cite{earthjustice_colossus}, and two off-grid campuses in Texas and New Mexico. Plants that are not connected to the grid, or that are registered at a different location, are easy to miss in an inventory built for the power system. News-based extraction recovers seven of the twelve, and the two sources together recover eight.
+
+\begin{table}[h]
+\centering\small
+\caption{US sites with gas planned or in use (gold labels): evidence in news versus EIA-860M (planned or entered service since 2023, within 10\,km).}\label{tab:eia}
+\begin{tabular}{llcc}
+\toprule
+Site & Location & News pipeline & EIA-860M \\
+\midrule
+Colossus 1 \& 2 (xAI) & Memphis, TN & yes & -- \\
+Hyperion (Meta) & Richland Parish, LA & yes & yes \\
+Stargate Abilene & Abilene, TX & yes & -- \\
+Mount Pleasant (Microsoft) & Mount Pleasant, WI & -- & yes \\
+Project Jade (Crusoe, Tallgrass) & Cheyenne, WY & yes & -- \\
+Homer City Energy Campus & Homer City, PA & yes & yes \\
+HyperGrid (Fermi America) & Amarillo, TX & yes & yes \\
+El Paso data center (Meta) & El Paso, TX & yes & yes$^{a}$ \\
+Prometheus (Meta) & New Albany, OH & -- & -- \\
+Project Rainier (AWS) & New Carlisle, IN & -- & -- \\
+Project Jupiter & Santa Teresa, NM & -- & -- \\
+Frontier (Vantage) & Albany, TX & -- & -- \\
+\midrule
+Found & & 7 of 12 & 5 of 12 \\
+\bottomrule
+\end{tabular}\\[2pt]
+\parbox{0.86\linewidth}{\footnotesize $^{a}$ Units at El Paso Electric's Newman station; the dedicated plant reported in the news is a separate project.}
+\end{table}
+
+Restricted to firm sources (gas, nuclear and fuel cells), EIA-860M is precise: six of the seven matches within 10\,km correspond to a source in the gold labels. Nearby solar and battery projects, by contrast, are mostly ordinary grid-scale developments, and including them lowers precision to 0.39.
+
+\subsection{Opposition is widespread and runs through institutions}
+
+Documented opposition appears at 29 of the 36 sites. Because the sample favours well-reported projects, this rate overstates the prevalence among data centers in general. Within the sample, the rate is the same for sites with fossil generation (12 of 15) and without it (17 of 21). The grounds documented in the sources extend well beyond emissions to water use, electricity rates, transmission lines and land use \cite{datacenterdynamics_cerrillos,ajc_fayetteville}.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=0.82\linewidth]{fig3_opposition_types.png}
+\caption{Types of documented opposition (verified claims; one site can contribute several).}\label{fig:opp}
+\end{figure}
+
+Most opposition takes institutional form (Figure~\ref{fig:opp}): objections at public hearings, lawsuits and permit challenges account for 37 of 56 verified claims. Several have changed outcomes. A Virginia appeals court voided the rezonings for the Prince William Digital Gateway, and a gas plant proposed for data centers in Quincy, Washington, was withdrawn. For investors, this points to schedule and permitting risk that can be dated and tracked, not only reputational risk.
+
+\section{How reliable is the measurement?}\label{sec:eval}
+
+Table~\ref{tab:eval} reports scores against the gold labels. The development set was used to design versions 1 and 2, so its scores are optimistic. Held-out set~1 was labelled before version~2 was run on it, and held-out set~2 before version~3 was written.
+
+\begin{table}[h]
+\centering\small
+\caption{Pipeline performance against gold labels. P = precision, R = recall.}\label{tab:eval}
+\begin{tabular}{lcccc}
+\toprule
+ & Development & Held-out 1 & \multicolumn{2}{c}{Held-out 2 (v3)} \\
+ & (v2, 15 sites) & (v2, 12 sites) & strict & adjudicated$^{b}$ \\
+\midrule
+Energy sources, P / R / F1 & .56 / .65 / .60 & .69 / .50 / .58 & .33 / .44 / .38 & .67 / .62 / .64 \\
+Opposition, P / R / F1 & 1.0 / .79 / .88 & .80 / .40 / .53 & \multicolumn{2}{c}{.83 / 1.0 / .91} \\
+Quotes verified in source & 100\% & 98.1\% & \multicolumn{2}{c}{98.0\%} \\
+\bottomrule
+\end{tabular}\\[2pt]
+\parbox{0.92\linewidth}{\footnotesize $^{b}$ Each false positive was checked against its quote. Four of eight were correct findings missed by the 15-minute labelling search, among them a geothermal purchase agreement for Google's campus in The Dalles. Gold labels were not changed; the strict score is the official one.}
+\end{table}
+
+The held-out results identified two problems, and version~3 addressed both. First, on held-out set~1, all three non-US sites returned no evidence because the relevant reporting was in Spanish, so opposition recall fell to 0.40. Local-language queries raised it to 1.0 on held-out set~2, where reporting from Spain and Brazil was found. Second, the site-linking rule discarded claims about dedicated power plants with their own names. Version~3 asks the model to flag infrastructure built for the site. The strict energy score on held-out set~2 is low, but adjudication shows that half of its false positives reflect gaps in the labels rather than errors by the pipeline.
+
+\section{Limitations}
+
+The sample is small and selected for visibility, and every count in Section~\ref{sec:results} describes it rather than data centers in general. Labels come from one annotator and a time-limited search, and agreement with a second annotator has not yet been measured. Stated capacities are announcements, not construction records. The model's self-reported confidence is poorly calibrated (expected calibration error 0.27--0.64), so the site-level probabilities are best read as rankings. Finally, the proximity match with EIA-860M cannot prove that a plant serves a data center, and it misses generators registered far from the campus.
+
+\section{Conclusion}
+
+Site-level evidence on how data centers are powered can be extracted from public reporting with useful accuracy, provided every claim stays tied to its source. On this sample, the evidence points to a build-out that leans on dedicated gas generation, much of it outside the view of official generator statistics, and to opposition that works through courts and permits. Scaling the approach to a full inventory of data centers would require a stratified benchmark labelled by two annotators, structured inputs such as utility filings and interconnection queues, and evidence scores that do not depend on the model's own confidence.
+
+\begin{thebibliography}{9}\small
+\setlength{\itemsep}{1pt}
+\bibitem{ajc_fayetteville} Atlanta Journal-Constitution (2026). \emph{The data center boom is transforming Georgia. Some residents could lose their land.} \url{https://www.ajc.com/business/2026/05/the-data-center-boom-is-transforming-georgia-some-residents-could-lose-their-land/}
+\bibitem{datacenterdynamics_cerrillos} DatacenterDynamics. \emph{Chile partially reverses Google data center permit over water use concerns.} \url{https://datacenterdynamics.com/en/news/chile-partially-reverses-google-data-center-permit-over-water-use-concerns}
+\bibitem{earthjustice_colossus} Earthjustice. \emph{xAI's illegal gas power plant at the Colossus data center.} \url{https://earthjustice.org/case/xai-illegal-gas-power-plant-data-center-colossus}
+\bibitem{eia860m} U.S. Energy Information Administration (2026). \emph{Preliminary Monthly Electric Generator Inventory (EIA-860M)}, October 2026 release. \url{https://www.eia.gov/electricity/data/eia860m/}
+\bibitem{utilitydive_homer} Utility Dive. \emph{Homer City gas-fired power station and data center.} \url{https://www.utilitydive.com/news/homer-city-gas-fired-power-station-data-center-firstenergy/744332/}
+\end{thebibliography}
+
+\vspace{0.6em}
+\noindent{\footnotesize\textbf{Data and code.} All labels, extracted claims (with quotes and URLs), scores and the code that produced them are available at \href{https://github.com/LenaHo-Jenia/dc-energy-mapper}{github.com/LenaHo-Jenia/dc-energy-mapper}. Figures are regenerated with \path{scripts/make_findings_figures.py}.}
+
+\end{document}

@@ -1,54 +1,94 @@
-# What powers the AI build-out: early findings from 27 data center sites
+# Powering the AI Build-Out
 
-*Research note · November 2026 · data and code: this repository*
+**Evidence-grounded mapping of energy sources and local opposition at 36 data center sites**
 
-## Summary
+*Working paper, December 2026.* [PDF version](paper/paper.pdf) · [Data and code](https://github.com/LenaHo-Jenia/dc-energy-mapper) · [Interactive map](https://lenaho-jenia.github.io/dc-energy-mapper/data/out/map.html)
 
-Across 27 large data center projects in the US, Ireland, Spain, Chile, Uruguay, Mexico and Malaysia, three patterns stand out:
+## Abstract
 
-1. **Natural gas is the default answer to the speed problem.** Gas is planned or in use at 14 of 27 sites (gold labels), more than any other dedicated source. The pipeline found verified capacity figures for six of them, totalling roughly **9.9 GW** of stated gas-fired capacity. Much of it sits behind the meter or off-grid, built so the data center does not have to wait for transmission upgrades.
-2. **Nuclear splits into two very different bets.** Deals for existing reactors (the Three Mile Island restart, co-location at Susquehanna) deliver power this decade. New-build nuclear (Fermi America's Amarillo campus, Meta's Ohio plans) is dated to the 2030s. Treating both as "nuclear exposure" would mix near-term supply with long-dated options.
-3. **Opposition runs through legal and regulatory channels, and not only against fossil projects.** Lawsuits and permit challenges account for 19 of 44 verified opposition claims. Every site without fossil generation in the sample still faced documented opposition, over water, electricity rates or land use. For investors this is schedule and permitting risk, not just reputational risk.
+How a data center is powered is decided site by site and reported mostly in local news, utility filings and county hearings, not in corporate disclosures. We build a pipeline that extracts planned energy sources and documented opposition from public reporting, keeping a claim only if its supporting quote is found verbatim in the source.
 
-A related gap shows up in official data. **Most dedicated gas generation does not appear in the official US generator inventory.** Of 12 US sites with gas planned or in use, only 5 have a matching planned or recently built gas generator within 10 km in EIA-860M (see the [README](../README.md#cross-check-with-official-data-eia-860m)). Off-grid and behind-the-meter plants are easy to miss in grid-oriented statistics.
+Applied to 36 large projects in eight countries, it shows that natural gas is planned or in use at 14 sites, frequently as dedicated generation built next to the campus. Of the 12 US sites with gas, only five have a matching planned or recently built gas generator within 10 km in EIA-860M, the official generator inventory. This suggests that grid-oriented statistics understate fossil lock-in at data centers.
 
-A fourth finding concerns the data rather than the world. **News alone under-reports grid supply.** For 10 of 27 sites the pipeline found no verified energy evidence at all, and grid connections, the most common source in the gold labels (15 sites), are rarely written up as news.
+Documented opposition appears at 29 of 36 sites, at similar rates with and without fossil generation, and runs largely through courts and permitting. On two held-out sets labelled before evaluation, the pipeline reaches 0.80–0.83 precision for opposition and an F1 of 0.38–0.58 for energy sources (0.64 after adjudicating false positives).
 
-## 1. Gas leads, and much of it is dedicated
+## 1. Data and method
 
-![Stated gas capacity by site](figures/gas_capacity.png)
+| Set | Sites | Countries | Role |
+|---|---|---|---|
+| Development | 15 | US (12), Ireland, Malaysia, Mexico | Used to design versions 1 and 2 |
+| Held-out 1 | 12 | US (9), Chile, Spain, Uruguay | Labelled before version 2 was run |
+| Held-out 2 | 9 | US (6), Brazil (2), Spain | Labelled before version 3 was written |
 
-The largest figures come from projects that build their own power plant next to the campus. Homer City (4.5 GW) converts a retired coal plant. At Colossus, gas turbines were running before permits were settled. Fuel cells are a newer variant of the same idea: they run on gas but are permitted differently. They appear at Hilliard (73 MW) and Cheyenne (702 MW), and recent reports say Project Jupiter is switching from turbines to fuel cells.
+For each site, the pipeline retrieves news articles in English and, where relevant, in Spanish or Portuguese. An LLM then returns structured claims about energy sources and opposition events. Three rules decide which claims are kept:
 
-*Note:* figures are the largest number stated in a verified quote for each site. Some may include co-located non-gas capacity. Project Jade's 2.7 GW, for example, covers turbines and fuel cells together.
+- **Grounding.** Each claim must include a sentence that can be found verbatim in the article.
+- **Site linking.** Claims about other projects in the same article are discarded, except for power plants built for the site.
+- **Independence.** Evidence is combined across distinct outlets, so syndicated copies count once.
 
-## 2. The overall source mix
+Gold labels follow a written [guide](labeling_guide.md), and each label links to its sources. For the 27 US sites, the claims are also compared with the October 2026 release of [EIA-860M](https://www.eia.gov/electricity/data/eia860m/).
 
-![Energy sources by number of sites](figures/sources.png)
+## 2. Results
 
-Grid supply and gas dominate. Batteries, solar and nuclear each appear at about four sites. Three of the four battery sites pair them with on-site generation. The fourth (Saline Township) uses them alongside grid supply.
+### 2.1 Gas is the most common dedicated source
 
-## 3. How opposition shows up
+![Figure 1](figures/fig1_sources.png)
+*Figure 1. Energy sources planned or in use, by number of sites (gold labels; a site can have several).*
 
-![Opposition by type](figures/opposition_types.png)
+Grid supply is the most frequent source (21 of 36 sites), followed by natural gas at 14 sites. In most gas cases the plant is dedicated to the campus rather than part of a utility's general fleet. Across six sites, verified quotes state about 9.9 GW of gas-fired capacity. The largest is a 4.5 GW plant at Homer City, Pennsylvania, on the site of a retired coal station.
 
-Objections at public hearings, protests, lawsuits and permit challenges occur in roughly equal numbers. Two outcomes in the sample show that this can change projects, not just slow them:
+![Figure 2](figures/fig2_gas_capacity.png)
+*Figure 2. Gas-fired capacity tied to each site, as the largest figure stated in a verified quote. Project Jade's 2.7 GW covers turbines and fuel cells together.*
 
-- Prince William Digital Gateway's rezonings were voided in court.
-- A gas plant planned for data centers in Quincy, Washington was cancelled.
+Nuclear appears in two forms with very different timing. Two sites rely on existing reactors: the restart of Three Mile Island Unit 1, and co-location at Susquehanna. The other two plan new reactors that would not deliver power before the 2030s.
 
-## Why this matters for investors
+### 2.2 Dedicated gas is often missing from official data
 
-- **Carbon lock-in is site-specific.** The same hyperscaler can be grid-plus-renewables in one location and running on-site gas turbines in another. Company-level disclosures average this away. Site-level mapping does not.
-- **Permitting risk is measurable.** Each opposition claim is a dated, sourced event (a lawsuit filed, a permit appealed). Tracked over time, they could feed a site-level risk signal.
-- **Coverage is itself a signal.** Sites with little reporting are not necessarily low-risk. They are often outside the US, where reporting is in other languages.
+| Site | Location | News pipeline | EIA-860M (≤ 10 km) |
+|---|---|---|---|
+| Colossus 1 & 2 (xAI) | Memphis, TN | yes | – |
+| Hyperion (Meta) | Richland Parish, LA | yes | yes |
+| Stargate Abilene | Abilene, TX | yes | – |
+| Mount Pleasant (Microsoft) | Mount Pleasant, WI | – | yes |
+| Project Jade (Crusoe, Tallgrass) | Cheyenne, WY | yes | – |
+| Homer City Energy Campus | Homer City, PA | yes | yes |
+| HyperGrid (Fermi America) | Amarillo, TX | yes | yes |
+| El Paso data center (Meta) | El Paso, TX | yes | yes* |
+| Prometheus (Meta) | New Albany, OH | – | – |
+| Project Rainier (AWS) | New Carlisle, IN | – | – |
+| Project Jupiter | Santa Teresa, NM | – | – |
+| Frontier (Vantage) | Albany, TX | – | – |
+| **Found** | | **7 of 12** | **5 of 12** |
 
-## Limitations
+*Table 1. US sites with gas planned or in use (gold labels). \* The matched units belong to El Paso Electric's Newman station; the dedicated plant reported in the news is a separate project.*
 
-- **The sample is newsworthy by construction.** These sites were chosen because they are well-known, which inflates the opposition rate (24 of 27). The counts describe this sample, not data centers in general.
-- **Figures come from public statements.** Announced capacity is not built capacity, and plans change, as with the gas plan at Project Jupiter.
-- **Pipeline accuracy is moderate.** On held-out sites it reaches 0.58 F1 for energy sources and 0.80 precision for opposition (see the [README](../README.md#held-out-results)). Every number here can be traced to a quote and a URL in `data/out*/claims.csv`.
+Only five of the twelve US gas sites have a planned or recently built gas generator nearby in EIA-860M. Off-grid plants, and plants registered at another location, are easy to miss in an inventory built for the power system. News-based extraction recovers seven of the twelve, and the two sources together recover eight. Restricted to firm sources, EIA-860M is precise: six of seven matches correspond to a gold label.
 
-## Method in one paragraph
+### 2.3 Opposition is widespread and runs through institutions
 
-For each site, the pipeline collects news articles and extracts claims about energy sources and opposition with an LLM. It keeps a claim only if its supporting quote is found verbatim in the source and the claim refers to that site. Results are aggregated per site, with confidence combined across independent outlets. Figures in this note are regenerated by `python scripts/make_findings_figures.py`.
+![Figure 3](figures/fig3_opposition_types.png)
+*Figure 3. Types of documented opposition (verified claims; one site can contribute several).*
+
+Documented opposition appears at 29 of 36 sites. The rate is the same for sites with fossil generation (12 of 15) and without it (17 of 21). The grounds documented in the sources go well beyond emissions to water use, electricity rates, transmission lines and land use.
+
+Objections at hearings, lawsuits and permit challenges account for 37 of 56 verified claims. Some have changed outcomes. A Virginia appeals court voided the rezonings for the Prince William Digital Gateway, and a gas plant proposed for data centers in Quincy, Washington, was withdrawn.
+
+## 3. How reliable is the measurement?
+
+| | Development (v2) | Held-out 1 (v2) | Held-out 2 (v3), strict | Held-out 2 (v3), adjudicated |
+|---|---|---|---|---|
+| Energy sources, P / R / F1 | .56 / .65 / .60 | .69 / .50 / .58 | .33 / .44 / .38 | .67 / .62 / .64 |
+| Opposition, P / R / F1 | 1.0 / .79 / .88 | .80 / .40 / .53 | .83 / 1.0 / .91 | – |
+| Quotes verified in source | 100% | 98.1% | 98.0% | – |
+
+*Table 2. Scores against gold labels. Adjudication checked each false positive against its quote. Four of eight were correct findings missed by the labelling search, so the gold labels were left unchanged and the strict score is the official one.*
+
+Held-out set 1 exposed two weaknesses. Non-English reporting was missed, and claims about dedicated power plants with their own names were discarded. Version 3 addressed both, and opposition recall on new sites rose from 0.40 to 1.0.
+
+## 4. Limitations
+
+- **Sample.** It is small and selected for visibility, so the counts describe this sample, not data centers in general.
+- **Labels.** They come from one annotator with a time-limited search, and inter-annotator agreement has not yet been measured.
+- **Capacities.** Stated figures are announcements, not construction records.
+- **Confidence.** The model's self-reported confidence is poorly calibrated.
+- **EIA matching.** Proximity cannot prove that a plant serves a data center.

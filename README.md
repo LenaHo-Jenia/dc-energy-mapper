@@ -9,7 +9,7 @@
 
 Every data point is tied to a **verbatim quote that is checked against the source text**. If the model paraphrases or invents a sentence, the claim is flagged and kept out of the results.
 
-🗺️ **[Live interactive map](https://lenaho-jenia.github.io/dc-energy-mapper/data/out/map.html)** · 📄 **[Research note: early findings from 27 sites](docs/findings.md)**: gas leads, nuclear splits into near-term and long-dated bets, and opposition runs through courts and permits.
+**Working paper:** [*Powering the AI Build-Out: evidence-grounded mapping of energy sources and local opposition at 36 data center sites*](docs/paper/paper.pdf) ([web version](docs/findings.md)) · **[Interactive map](https://lenaho-jenia.github.io/dc-energy-mapper/data/out/map.html)**
 
 ![tests](https://github.com/LenaHo-Jenia/dc-energy-mapper/actions/workflows/tests.yml/badge.svg)
 
