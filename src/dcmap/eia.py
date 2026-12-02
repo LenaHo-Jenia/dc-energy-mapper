@@ -38,27 +38,35 @@ TECH_MAP = [
 LABELS_EIA_CAN_SEE = ["gas", "battery", "solar", "wind", "nuclear", "hydro", "geothermal", "coal", "fuel_cell"]
 
 
-def latest_url(session: requests.Session | None = None) -> str:
+def candidate_urls(session: requests.Session | None = None) -> list[str]:
+    """Workbook links in page order (newest first)."""
     s = session or requests.Session()
     html = s.get(INDEX_URL, timeout=60, headers={"User-Agent": "Mozilla/5.0"}).text
-    links = re.findall(r'href="([^"]*?[a-z]+_generator\d{4}\.xlsx)"', html)
+    links = list(dict.fromkeys(re.findall(r'href="([^"]*?[a-z]+_generator\d{4}\.xlsx)"', html)))
     if not links:
         raise RuntimeError("no EIA-860M workbook link found on the index page")
-    link = links[0]
-    return link if link.startswith("http") else requests.compat.urljoin(INDEX_URL, link)
+    return [l if l.startswith("http") else requests.compat.urljoin(INDEX_URL, l) for l in links]
 
 
 def download(dest_dir: Path = CACHE) -> Path:
+    """Download the newest workbook that is actually published.
+
+    The index page can link a month before its file exists (the link then
+    returns an HTML page), so each candidate is checked for the xlsx (zip) signature.
+    """
     dest_dir.mkdir(parents=True, exist_ok=True)
     with requests.Session() as s:
-        url = latest_url(s)
-        path = dest_dir / url.rsplit("/", 1)[-1]
-        if not path.exists():
-            r = s.get(url, timeout=300, headers={"User-Agent": "Mozilla/5.0"})
-            r.raise_for_status()
-            path.write_bytes(r.content)
-    print(f"[eia] using {path.name}", flush=True)
-    return path
+        for url in candidate_urls(s)[:4]:
+            path = dest_dir / url.rsplit("/", 1)[-1]
+            if not path.exists():
+                r = s.get(url, timeout=300, headers={"User-Agent": "Mozilla/5.0"})
+                if not (r.ok and r.content[:2] == b"PK"):
+                    print(f"[eia] {path.name} not available yet, trying an older month", flush=True)
+                    continue
+                path.write_bytes(r.content)
+            print(f"[eia] using {path.name}", flush=True)
+            return path
+    raise RuntimeError("could not download an EIA-860M workbook")
 
 
 def read_sheet(path: Path, sheet: str) -> pd.DataFrame:
