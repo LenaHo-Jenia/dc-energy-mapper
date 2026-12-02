@@ -10,6 +10,8 @@ Across 27 large data center projects in the US, Ireland, Spain, Chile, Uruguay, 
 2. **Nuclear splits into two very different bets.** Deals for existing reactors (the Three Mile Island restart, co-location at Susquehanna) deliver power this decade. New-build nuclear (Fermi America's Amarillo campus, Meta's Ohio plans) is dated to the 2030s. Treating both as "nuclear exposure" would mix near-term supply with long-dated options.
 3. **Opposition runs through legal and regulatory channels, and not only against fossil projects.** Lawsuits and permit challenges account for 19 of 44 verified opposition claims. Every site without fossil generation in the sample still faced documented opposition, over water, electricity rates or land use. For investors this is schedule and permitting risk, not just reputational risk.
 
+A related gap shows up in official data. **Most dedicated gas generation does not appear in the official US generator inventory.** Of 12 US sites with gas planned or in use, only 5 have a matching planned or recently built gas generator within 10 km in EIA-860M (see the [README](../README.md#cross-check-with-official-data-eia-860m)). Off-grid and behind-the-meter plants are easy to miss in grid-oriented statistics.
+
 A fourth finding concerns the data rather than the world. **News alone under-reports grid supply.** For 10 of 27 sites the pipeline found no verified energy evidence at all, and grid connections, the most common source in the gold labels (15 sites), are rarely written up as news.
 
 ## 1. Gas leads, and much of it is dedicated

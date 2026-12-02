@@ -99,6 +99,27 @@ The held-out analysis above pointed to two fixes: **local-language news queries*
   The gold file was **not** edited. The strict row is the official score, and the adjudicated row is reported separately so both can be checked. Adjudication only corrects false positives, so it cannot fix labels the pipeline also missed.
 - **Remaining misses are about thin news coverage.** Three US sites (AWS Madison, Stargate Milam, QTS Fayetteville) produced no energy evidence. The Milam query returned a single article.
 
+## Cross-check with official data (EIA-860M)
+
+News is one source. To test the pipeline against an independent, structured source, every US site (27 across all three sets) was matched with [EIA-860M](https://www.eia.gov/electricity/data/eia860m/), the US monthly inventory of generators of 1 MW or more. Planned generators and those built since 2023 within a radius of the site were counted ([`eia.py`](src/dcmap/eia.py), run by the `eia` workflow on the October 2026 file).
+
+Scores on the labels EIA can observe (gas, nuclear, fuel cells, solar, batteries, wind, hydro, geothermal, coal), at a 10 km radius:
+
+| Source | Precision | Recall | F1 |
+|---|---|---|---|
+| News pipeline | 0.71 | 0.63 | 0.67 |
+| EIA, all generators nearby | 0.39 | 0.33 | 0.36 |
+| EIA, firm sources only (gas, nuclear, fuel cells) | **0.86** | 0.22 | 0.35 |
+| News + EIA firm sources | 0.69 | **0.67** | **0.68** |
+
+**What it shows**
+
+- **Nearby solar and battery projects are mostly noise.** They are ordinary grid-scale projects that happen to be near a data center. Firm generation within 10 km, on the other hand, is almost always the site's own plant (6 of 7 correct), for example Fermi America's "Project Matador Gas Plant" and the gas plants at Homer City and Richland Parish.
+- **Most dedicated gas generation is invisible in the official inventory.** Of the 12 US sites whose gold label includes gas, only 5 have a planned or recently built gas generator within 10 km in EIA-860M. Colossus, Vantage Frontier, Project Jupiter, Cheyenne, Prometheus, Rainier and Abilene do not. Off-grid and behind-the-meter plants can be missing from a grid-oriented inventory, or registered under a different location. For investors this is a disclosure gap: official generator data alone understates fossil lock-in at data centers, and news-based extraction fills part of that gap.
+- **The sources are complementary, but only slightly so on this sample.** Adding EIA firm generation to the news pipeline recovers one more gas site (Mount Pleasant) and adds one false positive (an unrelated gas plant near Lordstown). Results are stable between 10 and 25 km.
+
+*Caveat:* this comparison uses all 27 US sites, including held-out ones. It is an analysis of two sources, not a new held-out score.
+
 ## Pipeline
 
 ```mermaid
